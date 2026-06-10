@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Roam M-1 — The World's Smartest Cooler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@200,300,400,500,600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* ── Surfaces (bg/accent kept exact: the floating-product video illusion + every glow is hand-tuned to these RGBs) ── */
+  --bg:       #070A12;
+  --bg2:      #0B1020;
+  --surface:  #0E1426;   /* raised cards / phone / speaker */
+  --surface-2:#131A30;
+
+  /* ── Ink ── */
+  --ink:      #ECEEF3;
+  --muted:    rgba(236,238,243,0.56);
+  --faint:    rgba(236,238,243,0.30);
+  --line:     rgba(236,238,243,0.10);
+  --line-2:   rgba(236,238,243,0.18);   /* stronger hairline */
+
+  /* ── Accent ── */
+  --accent:   #4B73FF;
+  --accent-2: #6E90FF;
+  --accent-3: #AFC2FF;                          /* bright highlight tint */
+  --accent-grad: linear-gradient(135deg, #4B73FF 0%, #6E90FF 60%, #9DB4FF 100%);
+  --danger:   #FF5A5A;
+  --good:     #4ADE80;
+
+  /* ── Atmosphere ── */
+  --star:     0.9;
+  --neb:      0.9;
+
+  /* ── Layout ── */
+  --maxw:     1200px;                            /* shared content width */
+  --col-gap:  clamp(40px, 5.5vw, 80px);          /* shared two-column gutter */
+  --gutter:   clamp(22px, 5vw, 48px);            /* shared page side padding */
+  --section-y:clamp(96px, 13vh, 180px);          /* shared vertical section rhythm */
+
+  /* ── Radii ── */
+  --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-xl: 34px; --r-pill: 100px;
+
+  /* ── Shadows (layered, soft — reads as depth, not a hard drop) ── */
+  --shadow-md: 0 12px 34px -12px rgba(0,0,0,.55);
+  --shadow-lg: 0 30px 80px -24px rgba(0,0,0,.62), 0 8px 24px -12px rgba(0,0,0,.5);
+  --shadow-xl: 0 60px 130px -30px rgba(0,0,0,.7), 0 12px 40px -16px rgba(0,0,0,.55);
+  --glow:     0 0 0 1px rgba(75,115,255,.18), 0 18px 60px -18px rgba(75,115,255,.35);
+
+  /* ── Easing — premium expo curves, used everywhere instead of the stock ease ── */
+  --ease:     cubic-bezier(.22,1,.36,1);
+  --ease-io:  cubic-bezier(.65,0,.35,1);
+  --ease-spring: cubic-bezier(.34,1.4,.5,1);
+
+  /* ── Type ── */
+  --font-sans: 'General Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+/* Theme shifts (transitioned by body) */
+body[data-theme="light"] {
+  --bg:    #F2F1EB;
+  --bg2:   #E8E7DF;
+  --surface:#FBFBF7;
+  --surface-2:#FFFFFF;
+  --ink:   #0B0E15;
+  --muted: rgba(11,14,21,0.56);
+  --faint: rgba(11,14,21,0.32);
+  --line:  rgba(11,14,21,0.12);
+  --line-2:rgba(11,14,21,0.20);
+  --accent:#3A63FF;
+  --accent-2:#5C80FF;
+  --accent-3:#1E3FD6;
+  --accent-grad: linear-gradient(135deg,#3A63FF,#5C80FF);
+  --star:  0;
+  --neb:   0;
+}
+body[data-theme="red"] {
+  --bg:    #14060C;
+  --bg2:   #33081A;
+  --surface:#220612;
+  --surface-2:#2C0918;
+  --ink:   #FCEAF0;
+  --muted: rgba(252,234,240,0.62);
+  --faint: rgba(252,234,240,0.34);
+  --line:  rgba(252,234,240,0.14);
+  --line-2:rgba(252,234,240,0.24);
+  --accent:#FF4D78;
+  --accent-2:#FF7DA5;
+  --accent-3:#FFB3C9;
+  --accent-grad: linear-gradient(135deg,#FF4D78,#FF7DA5);
+  --star:  0.4;
+  --neb:   1;
+}
+
+html { scroll-behavior: smooth; overflow-x: hidden; background: #070A12; }
+/* Lenis smooth-scroll (only active once JS adds the .lenis classes; native scroll otherwise) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.075rem);
+  line-height: 1.6;
+  cursor: none;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  transition: background-color 1.2s var(--ease), color 1.2s var(--ease);
+}
+.mono { font-family: var(--font-mono); font-feature-settings: "kern" 1; }
+/* themed text/strokes cross-fade with the background instead of snapping at the seam */
+.h-xl, .h-lg, .h-md, .body, .dim, .hl, .kicker, .feat, .foot-link, .foot-copy,
+.bp-fig, .bp-rev, .cta-price { transition: color 1.2s var(--ease), border-color 1.2s var(--ease); }
+.kicker::before { transition: background 1.2s var(--ease); }
+::selection { background: rgba(75,115,255,0.30); color: #fff; }
+
+/* ── Cosmic backdrop (fixed) ── */
+#space {
+  position: fixed; inset: -8%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 78% 12%, rgba(70,100,215,0.22), transparent 56%),
+    radial-gradient(90% 70% at 10% 78%, rgba(40,70,165,0.18), transparent 60%),
+    radial-gradient(60% 50% at 88% 88%, rgba(125,95,210,0.12), transparent 60%),
+    radial-gradient(140% 90% at 50% -10%, rgba(95,130,255,0.10), transparent 60%);
+  opacity: var(--neb);
+  transition: opacity 1.2s var(--ease);
+  transform: translateZ(0);
+  animation: drift 44s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate3d(-1.4%, -1%, 0) scale(1.02); }
+  to   { transform: translate3d(1.6%, 1.4%, 0) scale(1.06); }
+}
+/* faint top aurora — adds vertical depth at the page seam */
+#space::after {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(80% 40% at 50% 0%, rgba(110,144,255,0.10), transparent 70%);
+  mix-blend-mode: screen;
+}
+/* subtle vignette grounds the whole page and frames each section */
+#vignette { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 36%, transparent 56%, rgba(0,0,0,0.34) 100%);
+  opacity: calc(var(--neb) * 0.7); transition: opacity 1.2s var(--ease); }
+#stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--star); transition: opacity 1.2s var(--ease); transform: translateZ(0); }
+.star { position: absolute; background: #fff; border-radius: 50%; }
+@keyframes twinkle { 0%,100%{opacity:0.25} 50%{opacity:1} }
+
+/* ── Grain ── */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+  opacity: 0.03; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Cursor ── */
+#cursor { position: fixed; top:0; left:0; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); will-change: transform; }
+#ring { position: fixed; top:0; left:0; width: 34px; height: 34px; border: 1px solid var(--faint); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .25s, height .25s, border-color .25s; will-change: transform; }
+#ring.big { width: 56px; height: 56px; border-color: var(--accent); }
+#ring.down { width: 22px; height: 22px; border-color: var(--accent); }
+#cursor.down { background: var(--accent-2); }
+#cursorLabel { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; transform: translate(-50%, -50%);
+  font-family: var(--font-mono); font-size: .5rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent);
+  opacity: 0; transition: opacity .25s var(--ease); white-space: nowrap; will-change: transform; }
+
+/* ── Scroll progress (hairline, top of viewport) ── */
+#progress {
+  position: fixed; top: 0; left: 0; height: 2px; width: 100%;
+  transform: scaleX(0); transform-origin: 0 50%; z-index: 9500; pointer-events: none;
+  background: var(--accent-grad);
+  box-shadow: 0 0 12px var(--accent);
+  will-change: transform;
+}
+
+/* ── Preloader ── */
+#preloader { position: fixed; inset: 0; background: #070A12; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; transition: opacity 1s var(--ease), visibility 1s var(--ease); cursor: default; overflow: hidden; }
+#preloader.out { opacity: 0; visibility: hidden; }
+/* soft central light — sits where the hero product glow lives, so the load hands off into the hero with no seam */
+.pre-glow { position: absolute; left: 50%; top: 50%; width: min(86vw, 860px); aspect-ratio: 1; transform: translate(-50%,-50%); border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(46% 46% at 50% 50%, rgba(110,140,255,0.22), transparent 70%),
+              radial-gradient(72% 72% at 50% 56%, rgba(75,115,255,0.10), transparent 76%);
+  filter: blur(58px); animation: glowbreathe 7s var(--ease-io) infinite; }
+.pre-logo, .pre-bar, .pre-cap, .pre-gate { position: relative; z-index: 1; }
+/* once the gate appears, the loading bar has done its job — let it fade so only logo + light + buttons remain */
+#preloader.gated .pre-bar { opacity: 0; transition: opacity .55s var(--ease); }
+/* sound choice gate — appears once loading completes */
+.pre-gate { display:flex; flex-direction:column; align-items:center; gap:18px; max-width: 90vw; text-align:center;
+  opacity:0; transform: translateY(8px); transition: opacity .7s var(--ease), transform .7s var(--ease); pointer-events:none; }
+.pre-gate.show { opacity:1; transform:none; pointer-events:auto; }
+.pre-gate-btns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+/* light, airy glass buttons — Apple-style: clean pill, soft frost, gentle hover */
+.pre-btn { font-family: var(--font-sans); font-size:.9rem; font-weight:400; letter-spacing:.01em; padding:12px 26px; border-radius: var(--r-pill);
+  cursor:pointer; color: var(--ink); border:1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 22px -14px rgba(0,0,0,0.5);
+  transition: background .35s var(--ease), border-color .35s var(--ease), transform .3s var(--ease); }
+.pre-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.24); transform: translateY(-1px); }
+.pre-btn:active { transform: translateY(0); }
+.pre-btn.primary { color:#fff; border-color: rgba(158,182,255,0.5);
+  background: linear-gradient(rgba(128,158,255,0.32), rgba(98,133,255,0.2));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 10px 32px -14px rgba(75,115,255,0.6); }
+.pre-btn.primary:hover { background: linear-gradient(rgba(143,170,255,0.4), rgba(113,147,255,0.26)); border-color: rgba(178,200,255,0.66); transform: translateY(-1px); }
+.pre-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pre-logo { display:flex; align-items:center; gap:10px; font-weight:500; letter-spacing:-0.01em; font-size:1.06rem; }
+.pre-orb { width:10px; height:10px; border-radius:50%; background: var(--accent); box-shadow:0 0 18px var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:.7} 50%{transform:scale(1.35);opacity:1} }
+.pre-bar { width: 168px; height: 1px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.pre-bar i { display:block; height:100%; width:0; background: var(--accent-grad); box-shadow: 0 0 10px var(--accent); animation: fill 1.65s var(--ease) forwards; }
+@keyframes fill { to { width:100%; } }
+.pre-cap { font-size:.58rem; letter-spacing:4px; text-transform:uppercase; color: var(--faint); }
+
+/* ── Persistent chrome ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 600;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px var(--gutter);
+  border-bottom: 1px solid transparent;
+  transition: padding .5s var(--ease), background-color .5s var(--ease),
+              -webkit-backdrop-filter .5s var(--ease), backdrop-filter .5s var(--ease), border-color .5s var(--ease);
+}
+nav.scrolled {
+  padding: 13px var(--gutter);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+          backdrop-filter: blur(18px) saturate(1.25);
+  border-bottom-color: var(--line);
+}
+.brand { display:flex; align-items:center; gap:10px; font-weight:500; font-size:1.04rem; letter-spacing:-0.015em; color: var(--ink); text-decoration:none; transition: opacity .3s var(--ease); }
+.brand:hover { opacity: .82; }
+.brand .orb { position:relative; width:9px; height:9px; border-radius:50%; background: var(--accent); box-shadow:0 0 14px var(--accent); }
+.brand .orb::after { content:''; position:absolute; inset:-4px; border-radius:50%; border:1px solid var(--accent); opacity:.5; animation: orbring 2.6s var(--ease-io) infinite; }
+@keyframes orbring { 0%{ transform:scale(.7); opacity:.6 } 70%,100%{ transform:scale(1.9); opacity:0 } }
+.brand small { display:block; font-size:1.04rem; line-height:1; }
+.nav-right { display:flex; align-items:center; gap:22px; }
+.wave { display:flex; align-items:flex-end; gap:3px; height:28px; border-radius:var(--r-pill); cursor:none; padding:5px 11px; transition: border-color .3s var(--ease), background .3s var(--ease);
+  background: rgba(236,238,243,0.06); border:1px solid var(--line-2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+.wave:hover { border-color: var(--accent); background: rgba(236,238,243,0.12); }
+.wave i { width:2.5px; background: var(--muted); height:5px; transition: background .25s var(--ease); border-radius:2px; }
+.wave:hover i { background: var(--accent-2); }
+.wave.on i { background: var(--accent); }
+/* sound control tooltip — hints that audio is on and how to mute */
+.wave-wrap { position: relative; display: flex; align-items: center; }
+.sound-tip { position: absolute; top: calc(100% + 9px); right: 0; white-space: nowrap; z-index: 601;
+  font-family: var(--font-mono); font-size: .5rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  opacity: 0; transform: translateY(-4px); transition: opacity .4s var(--ease), transform .4s var(--ease); pointer-events: none; }
+.wave-wrap:hover .sound-tip, .sound-tip.show { opacity: 1; transform: none; }
+body.sound-on .sound-tip { color: var(--accent-2); }
+.wave.on i:nth-child(1){ animation: eq .8s -.1s ease-in-out infinite }
+.wave.on i:nth-child(2){ animation: eq .8s -.3s ease-in-out infinite }
+.wave.on i:nth-child(3){ animation: eq .8s -.5s ease-in-out infinite }
+.wave.on i:nth-child(4){ animation: eq .8s -.2s ease-in-out infinite }
+@keyframes eq { 0%,100%{height:5px} 50%{height:17px} }
+.pill {
+  position: relative; isolation: isolate; overflow: hidden;
+  font-size: .82rem; font-weight: 400; letter-spacing: .01em;
+  color: var(--ink); text-decoration:none;
+  /* frosted glass — visible panel even as a "ghost" button */
+  background: rgba(236,238,243,0.07);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid var(--line-2); border-radius: var(--r-pill); padding: 10px 22px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 6px 20px -12px rgba(0,0,0,0.6);
+  cursor: none;
+  transition: border-color .3s var(--ease), background .3s var(--ease), color .3s var(--ease),
+              transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.pill:hover { border-color: var(--accent); background: rgba(236,238,243,0.12); transform: translateY(-2px); }
+.pill.solid {
+  /* glassy gradient — translucent over blur, but still vivid */
+  background: linear-gradient(135deg, rgba(75,115,255,0.92), rgba(110,144,255,0.85) 60%, rgba(157,180,255,0.8));
+  border-color: rgba(255,255,255,0.22); color: #fff;
+  box-shadow: 0 8px 26px -10px var(--accent), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.pill.solid:hover { transform: translateY(-2px); background: linear-gradient(135deg, rgba(90,130,255,0.95), rgba(130,160,255,0.9) 60%, rgba(180,200,255,0.85)); box-shadow: 0 16px 40px -10px var(--accent), inset 0 1px 0 rgba(255,255,255,.36); }
+.pill.solid::after {
+  content:''; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+  background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.4) 50%, transparent 68%);
+  transform: translateX(-130%); transition: transform .75s var(--ease);
+}
+.pill.solid:hover::after { transform: translateX(130%); }
+/* keyboard accessibility — a focus ring befitting a premium build */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.pill:focus-visible { outline-offset: 4px; }
+
+/* Scroll hint */
+.scroll-hint { position: fixed; left: var(--gutter); bottom: 28px; z-index: 500; font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color: var(--muted); display:flex; align-items:center; gap:9px; transition: opacity .5s var(--ease); }
+.scroll-hint.hide { opacity: 0; pointer-events: none; }
+.scroll-hint .ln { width: 1px; height: 28px; background: var(--line); position: relative; overflow:hidden; }
+.scroll-hint .ln::after { content:''; position:absolute; top:-50%; left:0; width:100%; height:50%; background: var(--accent); animation: drop 2s ease-in-out infinite; }
+@keyframes drop { 0%{top:-50%} 60%,100%{top:100%} }
+
+/* ── Generic section ── */
+section { position: relative; }
+.wrap { max-width: var(--maxw); margin: 0 auto; }
+
+/* Big airy headline system */
+.h-xl { font-weight: 400; font-size: clamp(2.7rem, 1.4rem + 6vw, 6rem); line-height: 1.0; letter-spacing: -0.035em; text-wrap: balance; }
+.h-lg { font-weight: 400; font-size: clamp(2.2rem, 1.3rem + 4.4vw, 4.4rem); line-height: 1.02; letter-spacing: -0.028em; text-wrap: balance; }
+.h-md { font-weight: 400; font-size: clamp(1.8rem, 1.2rem + 2.8vw, 2.8rem); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
+.hl { color: var(--accent); }
+.dim { color: var(--muted); }
+.body { font-weight: 300; font-size: clamp(1rem, 0.97rem + 0.18vw, 1.08rem); line-height: 1.68; color: var(--muted); max-width: 42ch; text-wrap: pretty; }
+.kicker { font-family: var(--font-mono); font-size:.64rem; font-weight:400; letter-spacing:.22em; text-transform:uppercase; color: var(--accent); display:flex; align-items:center; gap:12px; }
+.kicker::before { content:''; width:26px; height:1px; background: linear-gradient(90deg, var(--accent), transparent); display:block; }
+
+/* ── HERO (centered product, 3D cursor tilt — Quantum-style) ── */
+#hero { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: clamp(108px, 14vh, 156px) var(--gutter) clamp(76px, 10vh, 120px); overflow: hidden; }
+.hero-in { width: 100%; max-width: var(--maxw); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-in .kicker { justify-content: center; margin-bottom: clamp(22px, 4vh, 44px); }
+
+/* the product leans toward the cursor in real 3D (perspective set on the stage itself) */
+.hero-device {
+  position: relative; width: min(70vw, 800px); aspect-ratio: 16 / 9;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: clamp(40px, 7vh, 88px);
+  transform: perspective(1300px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(var(--mx, 0px), var(--sy, 0px), 0);
+  transform-style: preserve-3d;
+  transition: transform .3s var(--ease);
+  will-change: transform;
+}
+.hero-glow { position: absolute; inset: -12% -8%; z-index: 0; border-radius: 50%; transform: translateZ(-60px);
+  background:
+    radial-gradient(50% 56% at 50% 54%, rgba(110,140,255,0.34), transparent 70%),
+    radial-gradient(72% 74% at 50% 60%, rgba(75,115,255,0.16), transparent 76%);
+  filter: blur(54px); animation: glowbreathe 7s var(--ease-io) infinite; will-change: opacity; }
+@keyframes glowbreathe { 0%,100%{ opacity:.8 } 50%{ opacity:1 } }
+/* product render sits on a black backdrop; the radial edge-fade dissolves that
+   black frame into the page on every theme, leaving the centered product crisp */
+.hero-device img {
+  position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 40px 60px rgba(0,0,0,0.62)) drop-shadow(0 0 48px rgba(75,115,255,0.16));
+  animation: float 7.5s var(--ease-io) infinite; will-change: transform;
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 49% 49%, #000 66%, transparent 98%);
+          mask-image: radial-gradient(ellipse closest-side at 49% 49%, #000 66%, transparent 98%);
+}
+@keyframes float { 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-1.4%) } }
+/* frosted live-status chip pinned under the product */
+.hero-chip { position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%) translateZ(30px); z-index: 4;
+  display: flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: var(--r-pill); white-space: nowrap;
+  background: rgba(7,10,18,0.5); border: 1px solid rgba(255,255,255,0.12);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font-family: var(--font-mono); font-size: .55rem; letter-spacing: .12em; color: rgba(255,255,255,0.78); }
+.hero-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 8px var(--good); }
+.hero-title { max-width: 17ch; }
+.hero-title .grad { background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+
+/* ── Cinematic full-bleed ── */
+.cine { height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; display:flex; align-items:flex-end; }
+.cine > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
+  /* dissolve the top & bottom edges into the page so the section has no hard seam */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 84%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 84%, transparent 100%); }
+.cine .veil { position: absolute; inset: 0; z-index: 1; }
+.cine .cine-in { position: relative; z-index: 2; width: 100%; max-width: calc(var(--maxw) + var(--gutter) * 2); margin: 0 auto; padding: 0 var(--gutter) clamp(56px, 9vh, 96px); display:flex; justify-content: space-between; align-items: flex-end; gap: clamp(28px, 5vw, 56px); flex-wrap: wrap; }
+
+/* ── Statement (space, no video) ── */
+.statement { padding: var(--section-y) var(--gutter); display:flex; align-items:center; justify-content:center; min-height: 68vh; }
+.statement .st-in { width: 100%; max-width: var(--maxw); display:flex; justify-content: space-between; align-items: center; gap: 40px; flex-wrap: wrap; }
+
+/* ── White blueprint ── */
+#blueprint { padding: var(--section-y) var(--gutter); }
+.bp-grid { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: var(--col-gap); align-items: center; }
+.bp-draw { position: relative; padding-left: 42px; }
+/* single floating cooler — cropped from the orthographic sheet, edges feathered into the page */
+.bp-photo { position: relative; aspect-ratio: 600 / 340; overflow: hidden;
+  -webkit-mask-image: radial-gradient(80% 84% at 50% 50%, #000 60%, transparent 100%);
+          mask-image: radial-gradient(80% 84% at 50% 50%, #000 60%, transparent 100%); }
+/* the source is a 2x2 orthographic sheet; show only the top-left front view */
+.bp-photo img { display:block; width: 200%; height: 200%; object-fit: cover; object-position: left top; }
+.bp-dimx { position:absolute; top:-2px; left:8%; right:8%; display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:1px; color:var(--muted); z-index:2; }
+.bp-dimx .ln { flex:1; height:1px; background:var(--line); position:relative; }
+.bp-dimx .ln::before,.bp-dimx .ln::after{ content:''; position:absolute; top:-3px; width:1px; height:7px; background:var(--ink); opacity:.4 } .bp-dimx .ln::before{left:0} .bp-dimx .ln::after{right:0}
+.bp-fig { position:absolute; bottom:2px; left:6%; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; z-index:2; }
+.bp-rev { position:absolute; bottom:2px; right:6%; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:1.5px; color:var(--faint); z-index:2; }
+.bp-icons { position:absolute; left:0; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:14px; z-index:2; }
+.bp-icons .ic { width:30px; height:30px; border:1px solid var(--line); border-radius:50%; display:flex; align-items:center; justify-content:center; color: var(--muted); }
+.feat-list { margin-top: 30px; display:flex; flex-direction:column; }
+.feat { display:flex; align-items:center; gap:16px; width:100%; text-align:left; padding: 14px 4px; font-family:inherit; font-size: clamp(1.2rem,1.85vw,1.75rem); font-weight:400; letter-spacing:-0.02em; color: var(--faint); background:none; border:0; border-top:1px solid transparent; cursor:none; transition: color .35s, border-color .35s; }
+.feat:first-child { border-top:0; }
+.feat .flbl { flex:1; }
+.feat .fdot { width:7px; height:7px; border-radius:50%; background: transparent; transition: background .35s, transform .35s; flex-shrink:0; }
+.feat .fmk { font-family:'JetBrains Mono',monospace; font-size:1rem; font-weight:300; color: var(--faint); transition: color .35s, transform .35s; flex-shrink:0; }
+.feat:hover { color: var(--muted); }
+.feat:hover .fmk { color: var(--accent); }
+.feat.on { color: var(--ink); border-color: var(--line); }
+.feat.on .fdot { background: var(--accent); box-shadow: 0 0 10px var(--accent); transform: scale(1.15); }
+.feat.on .fmk { color: var(--accent); transform: scale(1.35); }
+
+/* engineering drawing — region highlights, toggled by the feature buttons */
+.bp-photo .hl { opacity:0; transition: opacity .45s ease; }
+.bp-photo .hl { filter: drop-shadow(0 0 5px rgba(58,99,255,0.5)); }
+.bp-photo[data-active="shell"] .hl-shell,
+.bp-photo[data-active="core"]  .hl-core,
+.bp-photo[data-active="ice"]   .hl-ice,
+.bp-photo[data-active="seal"]  .hl-seal { opacity:1; }
+.sk-hl      { fill:none; stroke:var(--accent); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.sk-hl-soft { fill:none; stroke:var(--accent); stroke-opacity:.6; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.bp-sketch .sketch .sk-hl-fill { fill:var(--accent); fill-opacity:.10; stroke:var(--accent); stroke-opacity:.45; stroke-width:1.2; }
+.hl-snow    { fill:var(--accent); font-family:'JetBrains Mono',monospace; font-weight:600; }
+
+/* ── Blueprint line-drawing sketch (engineering) ── */
+.bp-sketch { -webkit-mask-image:none; mask-image:none; }
+.bp-sketch .sketch { display:block; width:100%; height:100%; overflow:visible; }
+.bp-sketch .sketch path,
+.bp-sketch .sketch rect,
+.bp-sketch .sketch line { fill:none; }
+.sk-line   { stroke:var(--ink);    stroke-opacity:.74; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.sk-soft   { stroke:var(--ink);    stroke-opacity:.42; stroke-width:1.1; stroke-linecap:round; stroke-linejoin:round; }
+.sk-faint  { stroke:var(--ink);    stroke-opacity:.20; stroke-width:1;   stroke-linecap:round; }
+.sk-accent { stroke:var(--accent); stroke-opacity:.92; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.sk-dash   { stroke-dasharray:6 5 1 5; }
+.sk-txt        { fill:var(--muted);  font-family:'JetBrains Mono',monospace; }
+.sk-accent-txt { fill:var(--accent); font-family:'JetBrains Mono',monospace; font-weight:500; }
+.sk-word       { fill:var(--ink); fill-opacity:.66; font-family:'General Sans',sans-serif; font-weight:500; letter-spacing:.06em; }
+
+/* draw-in / fade-in — triggered when .bp-draw scrolls into view */
+.bp-sketch .draw { stroke-dasharray:1; stroke-dashoffset:1; transition: stroke-dashoffset 1.25s cubic-bezier(.45,0,.18,1); }
+.bp-sketch .fade { opacity:0; transition: opacity .85s ease; }
+.bp-draw.in .bp-sketch .draw { stroke-dashoffset:0; }
+.bp-draw.in .bp-sketch .fade { opacity:1; }
+.bp-sketch .d-a { transition-delay:.05s; }
+.bp-sketch .d-b { transition-delay:.28s; }
+.bp-sketch .d-c { transition-delay:.52s; }
+.bp-sketch .d-d { transition-delay:.78s; }
+
+/* ── App section ── */
+#app { padding: var(--section-y) var(--gutter); display:flex; align-items:center; justify-content:center; }
+.app-grid { max-width: var(--maxw); width:100%; display:grid; grid-template-columns: 1fr 1fr; gap: var(--col-gap); align-items:center; }
+.phone { justify-self:center; width: 300px; aspect-ratio: 320/660; border-radius: 44px; border: 1px solid rgba(255,255,255,0.14); background: linear-gradient(160deg,#141B30 0%,#0C1222 45%,#070A12 100%); padding: 16px; position: relative; box-shadow: var(--shadow-xl), 0 40px 120px -30px rgba(75,115,255,0.25), inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 0 1px rgba(255,255,255,0.03); transition: transform .6s var(--ease); }
+.phone::before { content:''; position:absolute; top:16px; left:50%; transform:translateX(-50%); width:90px; height:6px; border-radius:6px; background: rgba(255,255,255,0.12); }
+.scr { position:relative; height:100%; border-radius: 30px; background: radial-gradient(120% 60% at 50% 0%, rgba(110,140,255,0.2), transparent 60%), linear-gradient(180deg,#0A0F1E,#070A12); padding: 30px 18px 18px; display:flex; flex-direction:column; gap:14px; overflow:hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 24px 50px -30px rgba(110,140,255,0.5); }
+/* faint diagonal screen reflection — reads as real glass */
+.scr::after { content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, transparent 26%); mix-blend-mode: screen; }
+.scr-top { display:flex; justify-content:space-between; align-items:center; font-family:'JetBrains Mono',monospace; font-size:.55rem; letter-spacing:1px; color: var(--muted); }
+.scr-temp { text-align:center; padding: 6px 0 2px; }
+.scr-temp .big { font-size: 3.2rem; font-weight: 400; letter-spacing:-0.03em; }
+.scr-temp .lbl { font-family:'JetBrains Mono',monospace; font-size:.55rem; letter-spacing:2px; text-transform:uppercase; color: var(--accent); }
+.scr-hex { width: 90px; height: 90px; margin: 4px auto; border-radius: 22px; background: linear-gradient(150deg,#161d33,#0c1020); border:1px solid rgba(110,140,255,0.25); display:flex; align-items:center; justify-content:center; position:relative; }
+.scr-hex .ringp { position:absolute; inset:10px; border-radius:16px; border:1px dashed rgba(110,140,255,0.3); animation: spin 14s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scr-list { display:flex; flex-direction:column; gap:2px; margin-top:4px; }
+.scr-row { display:flex; align-items:center; justify-content:space-between; padding: 9px 4px; border-top:1px solid rgba(255,255,255,0.06); }
+.scr-row .nm { display:flex; align-items:center; gap:8px; font-size:.78rem; color: var(--ink); }
+.scr-row .nm .ico { width:18px; height:18px; border-radius:50%; background: rgba(110,140,255,0.18); display:flex;align-items:center;justify-content:center; font-size:.6rem; color: var(--accent-2); }
+.scr-row .val { font-family:'JetBrains Mono',monospace; font-size:.72rem; }
+.scr-row .val.up { color:#4ADE80; } .scr-row .val.dn { color:#FF6B6B; }
+.spark { width:42px; height:16px; }
+
+/* interactive companion app — swappable views + bottom tab bar */
+.app-views { flex:1; min-height:0; display:flex; flex-direction:column; }
+.app-view { display:none; flex-direction:column; gap:12px; flex:1; min-height:0; }
+.app-view.active { display:flex; animation: appfade .34s cubic-bezier(.4,0,.2,1); }
+@keyframes appfade { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform:none; } }
+.scr-head { font-family:'JetBrains Mono',monospace; font-size:.55rem; letter-spacing:2px; text-transform:uppercase; color: var(--muted); display:flex; justify-content:space-between; align-items:center; padding:2px 2px 0; }
+.scr-head .pinky { color: var(--accent-2); }
+
+.app-tabs { display:flex; gap:2px; margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,255,255,0.07); }
+.tab { flex:1; background:none; border:none; cursor:none; display:flex; flex-direction:column; align-items:center; gap:5px; padding:8px 1px 2px; color: var(--faint); font-family:'JetBrains Mono',monospace; transition: color .25s; }
+.tab .tab-ic { width:25px; height:25px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background: rgba(236,238,243,0.05); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display:flex; align-items:center; justify-content:center; font-size:.74rem; transition: border-color .25s, background .25s, color .25s, box-shadow .25s, transform .25s var(--ease); }
+.tab .tab-lbl { font-size:.44rem; letter-spacing:.8px; text-transform:uppercase; }
+.tab:hover { color: var(--accent-2); }
+.tab:hover .tab-ic { border-color: var(--accent); background: rgba(75,115,255,0.12); transform: translateY(-2px); }
+.tab.on { color: var(--accent-2); }
+.tab.on .tab-ic { border-color: var(--accent); background: rgba(75,115,255,0.16); color: var(--accent-2); box-shadow: 0 0 14px rgba(75,115,255,0.25); }
+/* attention pulse — signals the tabs are tappable until the user taps one */
+@keyframes tabnudge { 0%,100%{ box-shadow: 0 0 0 0 rgba(75,115,255,0); border-color: rgba(255,255,255,0.12); } 50%{ box-shadow: 0 0 12px 0 rgba(75,115,255,0.5); border-color: rgba(75,115,255,0.6); } }
+.app-tabs.hint .tab:not(.on) .tab-ic { animation: tabnudge 1.9s var(--ease-io) infinite; }
+.app-tabs.hint .tab:nth-of-type(2) .tab-ic { animation-delay: .12s; }
+.app-tabs.hint .tab:nth-of-type(3) .tab-ic { animation-delay: .24s; }
+.app-tabs.hint .tab:nth-of-type(4) .tab-ic { animation-delay: .36s; }
+.app-tabs.hint .tab:nth-of-type(5) .tab-ic { animation-delay: .48s; }
+/* "tap to explore" cue beside the companion-app copy */
+.app-hint { display:inline-flex; align-items:center; gap:11px; margin-top:26px; font-family: var(--font-mono); font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color: var(--accent-2); transition: opacity .4s var(--ease); }
+.app-hint.done { opacity:.45; }
+.app-hint .tap-ring { position:relative; width:16px; height:16px; flex-shrink:0; }
+.app-hint .tap-ring::before { content:''; position:absolute; inset:5px; border-radius:50%; background: var(--accent); }
+.app-hint .tap-ring::after { content:''; position:absolute; inset:0; border-radius:50%; border:1px solid var(--accent); animation: tapwave 1.9s var(--ease-io) infinite; }
+.app-hint.done .tap-ring::after { animation: none; opacity:0; }
+@keyframes tapwave { 0%{ transform:scale(.45); opacity:.85 } 100%{ transform:scale(1.5); opacity:0 } }
+
+/* power view */
+.bat-wrap { text-align:center; padding:8px 0 2px; }
+.bat-pct { font-size:3rem; font-weight:400; letter-spacing:-0.03em; }
+.bat-bar { height:8px; border-radius:5px; background: rgba(255,255,255,0.08); overflow:hidden; margin:12px 4px 6px; }
+.bat-fill { height:100%; border-radius:5px; background: linear-gradient(90deg,var(--accent),var(--accent-2)); transition: width .7s cubic-bezier(.4,0,.2,1); }
+.bat-lbl { font-family:'JetBrains Mono',monospace; font-size:.55rem; letter-spacing:2px; text-transform:uppercase; color: var(--accent); }
+
+/* sensor view */
+.sensor-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:2px; }
+.sensor-cell { border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:9px 11px; }
+.sensor-cell .z { font-family:'JetBrains Mono',monospace; font-size:.5rem; letter-spacing:1.5px; text-transform:uppercase; color: var(--faint); }
+.sensor-cell .v { font-family:'JetBrains Mono',monospace; font-size:1.05rem; color: var(--ink); margin-top:3px; }
+
+/* live Bluetooth link badge in the app header */
+.bt-ind { display:flex; align-items:center; gap:5px; font-family:'JetBrains Mono',monospace; font-size:.55rem; letter-spacing:1px; color: var(--accent-2); }
+.bt-ind .bt-ico { font-size:.72rem; line-height:1; }
+.bt-ind .bars { display:flex; align-items:flex-end; gap:1.5px; height:9px; }
+.bt-ind .bars i { width:2px; background: var(--accent-2); border-radius:1px; opacity:.35; }
+.bt-ind .bars i:nth-child(1){ height:3px; animation: btb 1.4s -0.0s ease-in-out infinite }
+.bt-ind .bars i:nth-child(2){ height:6px; animation: btb 1.4s -0.3s ease-in-out infinite }
+.bt-ind .bars i:nth-child(3){ height:9px; animation: btb 1.4s -0.6s ease-in-out infinite }
+@keyframes btb { 0%,100%{ opacity:.3 } 50%{ opacity:1 } }
+
+/* low-stock alert banner inside the inventory view */
+.lowstock { display:flex; align-items:center; gap:9px; margin:2px 0 4px; padding:9px 11px; border-radius:11px;
+  border:1px solid rgba(255,90,120,0.35); background: rgba(255,70,110,0.10); color:#FF8FA8;
+  font-family:'JetBrains Mono',monospace; font-size:.56rem; letter-spacing:1px; text-transform:uppercase;
+  animation: lowpulse 1.7s ease-in-out infinite; }
+.lowstock .lw { width:16px; height:16px; border-radius:50%; border:1px solid #FF8FA8; display:flex; align-items:center; justify-content:center; font-size:.7rem; flex-shrink:0; }
+@keyframes lowpulse { 0%,100%{ border-color:rgba(255,90,120,0.3); box-shadow:0 0 0 rgba(255,70,110,0) } 50%{ border-color:rgba(255,90,120,0.7); box-shadow:0 0 16px rgba(255,70,110,0.25) } }
+.scr-row.low .val { color:#FF6B6B; }
+
+/* notification badge on a tab */
+.tab .tab-ic { position:relative; }
+.tab .badge { position:absolute; top:-3px; right:-3px; width:8px; height:8px; border-radius:50%; background:#FF5A5A; border:1.5px solid #080C18; box-shadow:0 0 8px rgba(255,90,90,0.8); animation: pulse 1.4s ease-in-out infinite; }
+
+/* in-app SoundField meter — mirrors the page fader */
+.app-eq { display:flex; align-items:flex-end; justify-content:center; gap:3px; height:84px; padding:8px 6px; margin-top:2px;
+  border:1px solid rgba(110,140,255,0.18); border-radius:14px; background: linear-gradient(160deg, rgba(110,140,255,0.06), transparent); contain: layout paint; }
+.app-eq .abar { flex:1; max-width:6px; height:8%; border-radius:3px; background: linear-gradient(to top, var(--accent), var(--accent-2)); transition: height .09s linear; }
+.app-vol { display:flex; align-items:center; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:.55rem; letter-spacing:1px; text-transform:uppercase; color: var(--muted); padding:2px 2px 0; }
+.app-vol .pinky { color: var(--accent-2); }
+
+/* ── SoundField (interactive volume + the cooler's own speaker) ── */
+#sound { padding: var(--section-y) var(--gutter); display:flex; align-items:center; justify-content:center; }
+.sound-wrap { max-width: var(--maxw); width:100%; }
+.sound-head { max-width: 560px; margin-bottom: 52px; }
+.sound-head .body { margin-top: 20px; }
+.sound-stage { display:flex; flex-direction:column; gap: 40px; }
+/* SoundField cue — flips to a prompt when sound is off (the fader only plays with sound on) */
+.sf-cue { display:flex; align-items:center; justify-content:center; gap:10px; margin: -16px 0 -4px;
+  font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; color: var(--muted); transition: color .4s var(--ease); }
+.sf-cue .sf-dot { width:7px; height:7px; border-radius:50%; background: var(--faint); transition: background .4s var(--ease), box-shadow .4s var(--ease); }
+body.sound-on .sf-cue { color: var(--accent-2); }
+body.sound-on .sf-cue .sf-dot { background: var(--good); box-shadow: 0 0 8px var(--good); }
+body:not(.sound-on) .sf-cue { color: var(--accent); cursor: pointer; }
+body:not(.sound-on) .sf-cue:hover { color: var(--accent-3); }
+body:not(.sound-on) .sf-cue .sf-dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 1.5s var(--ease-io) infinite; }
+/* when muted, dim the fader to reinforce that it needs sound on */
+body:not(.sound-on) .vol { opacity: .5; transition: opacity .4s var(--ease); }
+
+/* the cooler, seen head-on — its speaker grille is where the EQ actually lives */
+.cooler-speaker { position:relative; max-width: 720px; width:100%; margin:0 auto; --lvl:0.62; }
+.cs-glow { position:absolute; inset:-14% -8% -22%; z-index:0; border-radius:60px;
+  background: radial-gradient(60% 70% at 50% 60%, rgba(75,115,255,0.45), transparent 70%);
+  filter: blur(54px); opacity: calc(0.18 + var(--lvl) * 0.55); transition: opacity .25s ease; }
+.cs-lid { position:relative; z-index:1; height: 30px; margin: 0 6%; border-radius: 16px 16px 7px 7px;
+  background: linear-gradient(180deg,#1a2238,#0c1120); border:1px solid rgba(255,255,255,0.10); border-bottom:0; }
+.cs-lid::before { content:''; position:absolute; left:50%; top:9px; transform:translateX(-50%); width:34%; height:3px; border-radius:3px; background: rgba(255,255,255,0.10); }
+.cs-body { position:relative; z-index:1; display:flex; align-items:center; gap: 22px; padding: 26px 26px 30px;
+  border-radius: 10px 10px 26px 26px; border:1px solid rgba(255,255,255,0.12);
+  background: linear-gradient(168deg,#101729,#0a0e1c);
+  box-shadow: 0 40px 110px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05); }
+.cs-latch { position:absolute; top:-9px; width:26px; height:16px; border-radius:5px; background: linear-gradient(#222c45,#121a2e); border:1px solid rgba(255,255,255,0.12); }
+.cs-latch.l { left:16%; } .cs-latch.r { right:16%; }
+.cs-driver { position:relative; flex-shrink:0; width: 86px; height: 86px; border-radius:50%;
+  background: radial-gradient(circle at 50% 42%, #1b2540, #090d18 72%); border:1px solid rgba(110,140,255,0.22);
+  display:flex; align-items:center; justify-content:center; box-shadow: inset 0 0 24px rgba(0,0,0,0.7); }
+.cs-driver::before { content:''; position:absolute; inset:11px; border-radius:50%; border:1px solid rgba(110,140,255,0.16); }
+.cs-driver .cone { width: 36px; height: 36px; border-radius:50%;
+  background: radial-gradient(circle at 50% 38%, var(--accent-2), #0a0e1c 72%);
+  box-shadow: 0 0 calc(8px + var(--lvl)*22px) rgba(75,115,255, calc(0.3 + var(--lvl)*0.5));
+  transform: scale(calc(0.9 + var(--lvl)*0.18)); transition: transform .08s linear, box-shadow .12s; }
+.cs-grille { flex:1; min-width:0; position:relative; padding: 0 6px; border-radius:14px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 6px); }
+.cs-badge { position:absolute; bottom:-22px; left:50%; transform:translateX(-50%); white-space:nowrap;
+  font-family:'JetBrains Mono',monospace; font-size:.5rem; letter-spacing:3px; text-transform:uppercase; color: var(--faint); }
+.eq { display:flex; align-items:flex-end; justify-content:center; gap: 4px; height: 170px; padding: 14px 4px 16px; contain: layout paint; }
+.eq .bar { flex:1; max-width:9px; height:6%; border-radius:4px; background: linear-gradient(to top, var(--accent), var(--accent-2)); box-shadow: 0 0 12px rgba(75,115,255,0.30); transition: height .07s linear; }
+.vol { display:flex; align-items:center; gap:20px; max-width: 560px; margin: 0 auto; width:100%; }
+.vol-spk { position:relative; width:26px; height:26px; color: var(--accent-2); flex-shrink:0; display:flex; align-items:center; transition: transform .2s; }
+.vol-spk svg { width:22px; height:22px; }
+.vol-spk .wv { position:absolute; left:19px; top:50%; transform:translateY(-50%); border:1.5px solid var(--accent); border-left:0; border-radius:0 14px 14px 0; opacity:.12; transition: opacity .2s; }
+.vol-spk .w1 { width:4px; height:9px; }
+.vol-spk .w2 { width:8px; height:16px; }
+.vol-spk .w3 { width:12px; height:24px; }
+#volSlider { -webkit-appearance:none; appearance:none; flex:1; height:3px; border-radius:3px; background: var(--line); outline:none; cursor:none;
+  /* let a horizontal drag drive the fader on touch (vertical swipes still scroll the page) */
+  touch-action: pan-y; }
+#volSlider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%; background: var(--accent); border:3px solid var(--bg); box-shadow: 0 0 16px rgba(75,115,255,0.7); cursor:none; }
+#volSlider::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background: var(--accent); border:3px solid var(--bg); box-shadow: 0 0 16px rgba(75,115,255,0.7); cursor:none; }
+.vol-val { width:42px; text-align:right; font-size:.9rem; color: var(--muted); flex-shrink:0; }
+
+/* ── Red alert ── */
+#alert { height: 100vh; height: 100svh; min-height: 600px; display:flex; align-items:flex-end; overflow:hidden; }
+.alert-core { position:absolute; inset:0; display:flex; align-items:flex-start; justify-content:center; padding-top:16vh; z-index:1; }
+.alert-hex { width: min(48vw, 560px); aspect-ratio: 1.5/1; border-radius: 34px; background: linear-gradient(160deg, rgba(50,8,24,0.92), rgba(22,5,12,0.92)); border:1px solid rgba(255,80,120,0.28); display:flex; align-items:center; justify-content:center; gap:18px; box-shadow: 0 0 160px rgba(255,50,120,0.30); }
+.alert-warn { width:64px; height:64px; border-radius:50%; border:2px solid var(--danger); display:flex; align-items:center; justify-content:center; color: var(--danger); font-size:1.6rem; box-shadow: 0 0 30px rgba(255,60,90,0.55); animation: pulse 1.4s ease-in-out infinite; }
+.alert-read { font-family:'JetBrains Mono',monospace; color: var(--danger); }
+.alert-read .t { font-size:.62rem; letter-spacing:3px; }
+.alert-read .v { font-size:1.4rem; letter-spacing:1px; }
+.alert-glow { position:absolute; left:0; right:0; bottom:0; height: 64%; z-index:0; background: radial-gradient(85% 110% at 50% 100%, rgba(255,40,110,0.55), rgba(255,70,150,0.22) 45%, transparent 74%);
+  /* fade the glow's own bottom edge so it never hard-cuts at the section boundary */
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 20%); mask-image: linear-gradient(to top, transparent 0, #000 20%); }
+/* bottom scrim — dissolves the whole alert section into the page colour so it blends seamlessly into the cooler below */
+#alert::after { content:''; position:absolute; left:0; right:0; bottom:0; height:24%; z-index:1; pointer-events:none;
+  background: linear-gradient(to bottom, transparent, var(--bg)); }
+.alert-in { position:relative; z-index:2; width:100%; max-width: calc(var(--maxw) + var(--gutter) * 2); margin:0 auto; padding: 0 var(--gutter) clamp(56px, 9vh, 96px); display:flex; justify-content:space-between; align-items:flex-end; gap: clamp(28px, 5vw, 56px); }
+
+/* ── Super cool closer ── */
+#supercool { height: 100vh; height: 100svh; min-height: 620px; display:flex; align-items:center; overflow:hidden; }
+#supercool video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; opacity:.92;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 84%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 84%, transparent 100%); }
+#supercool .veil { position:absolute; inset:0; z-index:1; background: radial-gradient(58% 64% at 50% 50%, transparent 30%, rgba(7,10,18,0.92) 100%);
+  /* feather the veil's top edge so this section dissolves into the red alert above instead of cutting a hard line */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 34%); }
+.sc-in { position:relative; z-index:2; width:100%; max-width: calc(var(--maxw) + var(--gutter) * 2); margin:0 auto; padding: 0 var(--gutter); display:flex; justify-content:space-between; align-items:center; gap: clamp(28px, 5vw, 56px); }
+
+/* ── CTA ── */
+#cta { padding: clamp(120px, 20vh, 240px) var(--gutter); text-align:center; }
+.cta-price { position:relative; font-family: var(--font-mono); font-size:.66rem; letter-spacing:.2em; text-transform:uppercase; color: var(--muted); margin-top: 36px; padding-top: 28px; }
+.cta-price::before { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:54px; height:1px; background: linear-gradient(90deg, transparent, var(--line-2), transparent); }
+
+/* ── The reveal / disclaimer ── */
+#truth { padding: clamp(110px, 18vh, 220px) var(--gutter); text-align:center; }
+.truth-in { max-width: 720px; margin: 0 auto; }
+.truth-in .body { max-width: 640px; margin: 24px auto 0; text-align: center; }
+.truth-in .body strong { color: var(--ink); font-weight: 500; }
+.truth-cta { margin-top: 36px; }
+
+/* ── Footer ── */
+footer { border-top: 1px solid var(--line); padding: 40px var(--gutter); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; }
+.foot-copy { font-family: var(--font-mono); font-size:.58rem; letter-spacing:.16em; text-transform:uppercase; color: var(--faint); }
+.foot-links { display:flex; gap:26px; }
+.foot-link { position:relative; font-size:.78rem; color: var(--muted); text-decoration:none; cursor:none; transition: color .25s var(--ease); }
+.foot-link::after { content:''; position:absolute; left:0; bottom:-4px; height:1px; width:100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s var(--ease); }
+.foot-link:hover { color: var(--ink); }
+.foot-link:hover::after { transform: scaleX(1); }
+
+/* ── Product showcase — all four specs visible at once around a floating product ── */
+#scrub { padding: var(--section-y) var(--gutter); overflow: hidden; }
+.scrub-track { position: relative; max-width: var(--maxw); margin: 0 auto; }
+.scrub-stage { position: relative; width: 100%; min-height: min(74vh, 660px); display: flex; align-items: center; justify-content: center; }
+.scrub-glow { position: absolute; left: 50%; top: 50%; width: 58%; height: 62%; transform: translate(-50%, -50%); border-radius: 50%; z-index: 0;
+  background: radial-gradient(50% 56% at 50% 52%, rgba(110,140,255,0.30), transparent 70%); filter: blur(64px); }
+.scrub-product { position: relative; z-index: 1; width: min(46vw, 500px); aspect-ratio: 16 / 9; object-fit: contain;
+  animation: float 7.5s var(--ease-io) infinite;
+  filter: drop-shadow(0 40px 60px rgba(0,0,0,0.6)) drop-shadow(0 0 48px rgba(75,115,255,0.18)); will-change: transform;
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 49% 49%, #000 66%, transparent 98%);
+          mask-image: radial-gradient(ellipse closest-side at 49% 49%, #000 66%, transparent 98%); }
+.scrub-cap { position: absolute; max-width: min(300px, 27vw); z-index: 2; }
+.scrub-cap .kicker { margin-bottom: 12px; }
+.scrub-cap h3 { margin-bottom: 8px; }
+.scrub-cap .body { font-size: .98rem; max-width: none; }
+.c-tl { top: 5%; left: 0; } .c-bl { bottom: 5%; left: 0; }
+.c-tr { top: 5%; right: 0; text-align: right; } .c-br { bottom: 5%; right: 0; text-align: right; }
+.c-tr .kicker, .c-br .kicker { justify-content: flex-end; }
+.c-tr .kicker::before, .c-br .kicker::before { order: 2; background: linear-gradient(90deg, transparent, var(--accent)); }
+.c-tr .body, .c-br .body { margin-left: auto; }
+
+/* ── Horizontal-scroll stat gallery ── */
+#stats { position: relative; height: 190vh; }
+.stats-track { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 5vh, 56px); overflow: hidden; }
+.stats-head { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
+.stats-row { display: flex; gap: 24px; padding: 0 var(--gutter); transform: translateX(var(--stats-x, 0px)); will-change: transform; }
+.stat-tile { flex: 0 0 auto; width: clamp(258px, 26vw, 336px); height: clamp(330px, 44vh, 410px); padding: 30px; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; border-radius: var(--r-xl); border: 1px solid var(--line-2);
+  background: linear-gradient(150deg, var(--surface) 0%, var(--surface-2) 100%); box-shadow: var(--shadow-lg); }
+.stat-tile::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; opacity: .7; pointer-events: none;
+  background: linear-gradient(150deg, rgba(110,140,255,0.4), transparent 55%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.st-idx { color: var(--muted); font-size: .6rem; }
+.st-num { margin-top: auto; font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 400; letter-spacing: -0.03em; line-height: 1; color: var(--accent-2); }
+.stat-tile h3 { margin-top: 14px; font-size: 1.18rem; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.stat-tile p { margin-top: 7px; color: var(--muted); font-size: .56rem; letter-spacing: .14em; text-transform: uppercase; }
+/* the gallery already fills a tall pinned block — pull the next statement up so there's no dead gap */
+#stats + .statement { min-height: auto; padding-top: clamp(8px, 1.5vh, 28px); }
+
+/* ── Reveal ── */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 1.05s var(--ease), transform 1.05s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+.d1{transition-delay:.09s} .d2{transition-delay:.2s} .d3{transition-delay:.31s} .d4{transition-delay:.42s} .d5{transition-delay:.53s}
+
+/* line-by-line headline reveal (clip-mask) — applied to .reveal-lines, set per-line via --i */
+.reveal-lines .ln-in { display:block; }
+/* padding-bottom gives descenders (g, y, p) room inside the clip; negative margin keeps the original tight leading */
+.reveal-lines .ln-mask { display:block; overflow:hidden; padding-bottom:.22em; margin-bottom:-.18em; }
+.reveal-lines .ln-mask > span { display:block; transform: translateY(130%); transition: transform 1.05s var(--ease); transition-delay: calc(var(--i, 0) * .09s); }
+.reveal-lines.in .ln-mask > span { transform: none; }
+
+/* ── Large desktop / 4K — let the layout breathe, don't strand content in a narrow column ── */
+@media (min-width: 1600px) {
+  :root { --maxw: 1340px; --section-y: clamp(150px, 13vh, 230px); }
+}
+@media (min-width: 2200px) {
+  :root { --maxw: 1520px; }
+}
+
+/* ── Tablet / iPad landscape — keep two columns but tighten the gutter ── */
+@media (max-width: 1180px) and (min-width: 881px) {
+  :root { --col-gap: clamp(36px, 4vw, 56px); }
+}
+
+/* ── Stack to single column (iPad portrait & below) ── */
+@media (max-width: 880px) {
+  .bp-grid, .app-grid { grid-template-columns: 1fr; gap: clamp(40px, 7vw, 60px); }
+  .scroll-hint { display: none; }
+  .hero-device { width: min(86vw, 560px); }
+  /* keep the engineering drawing first, then the spec list reads beneath it */
+  .bp-draw { padding-left: 30px; }
+  /* scrub: product on top, all four specs stacked beneath it (all visible) */
+  .scrub-stage { flex-direction: column; min-height: auto; gap: 26px; }
+  .scrub-product { width: 78vw; }
+  .scrub-cap { position: static; max-width: 100%; text-align: center; }
+  .scrub-cap .kicker, .c-tr .kicker, .c-br .kicker { justify-content: center; }
+  .scrub-cap .body, .c-tr .body, .c-br .body { margin: 0 auto; max-width: 42ch; }
+  /* unpin the horizontal stat gallery on narrow screens (any input device) — stack the tiles so all are visible */
+  #stats { height: auto; }
+  .stats-track { position: static; height: auto; min-height: 0; overflow: visible; padding: var(--section-y) 0; }
+  .stats-row { flex-wrap: wrap; justify-content: center; transform: none !important; }
+  .stat-tile { width: clamp(220px, 72vw, 300px); height: auto; min-height: clamp(300px, 52vh, 380px); }
+}
+
+/* ── Phone — stack the paired-headline sections and relax alignment ── */
+@media (max-width: 640px) {
+  /* cap the display scale so long phrases never overrun the gutter */
+  .h-xl { font-size: clamp(2.05rem, 8.6vw, 3.2rem); }
+  /* the centered hero headline holds longer phrases — narrow measure forces clean wrapping */
+  .hero-title { font-size: clamp(1.7rem, 6.8vw, 2.4rem); max-width: 13ch; overflow-wrap: anywhere; }
+  .st-in, .alert-in, .sc-in {
+    flex-direction: column; align-items: flex-start !important; gap: clamp(10px, 3vw, 20px);
+  }
+  .st-in > *, .alert-in > *, .sc-in > * { text-align: left !important; }
+  .alert-core { padding-top: 11vh; }
+  .alert-hex { width: min(82vw, 460px); }
+  .vol { gap: 14px; }
+  footer { justify-content: flex-start; gap: 20px; }
+  .feat { font-size: clamp(1.1rem, 5vw, 1.5rem); padding: 13px 2px; }
+  /* keep the floating HUD badge fully inside the viewport on narrow screens */
+  .hero-chip { font-size: .5rem; padding: 5px 10px; letter-spacing: .08em; }
+  /* loading gate: stack the sound buttons so neither runs past the gutter */
+  .pre-gate-btns { flex-direction: column; width: min(320px, 82vw); }
+  .pre-btn { width: 100%; }
+}
+
+/* ── Small phone — final tightening ── */
+@media (max-width: 400px) {
+  .nav-right { gap: 14px; }
+  .pill { padding: 9px 16px; font-size: .78rem; }
+  .phone { width: min(88vw, 300px); }
+}
+
+/* ── Short/landscape phones — don't let full-height sections crush ── */
+@media (max-height: 560px) and (orientation: landscape) {
+  #hero, .cine, #alert, #supercool { min-height: 480px; height: auto; }
+  #hero { padding-top: 96px; padding-bottom: 64px; }
+}
+
+/* Touch / no-hover devices: restore a normal pointer, hide the custom cursor */
+@media (hover: none), (pointer: coarse) {
+  body { cursor: auto; }
+  #cursor, #ring { display: none; }
+  a, button, .pill, .wave, .foot-link, .tab, .feat, input[type="range"], .brand { cursor: pointer; }
+  #volSlider, #volSlider::-webkit-slider-thumb, #volSlider::-moz-range-thumb { cursor: pointer; }
+  /* bigger grab target so the fader is easy to drag with a finger */
+  #volSlider { height: 5px; }
+  #volSlider::-webkit-slider-thumb { width: 26px; height: 26px; }
+  #volSlider::-moz-range-thumb { width: 26px; height: 26px; }
+
+  /* unpin the horizontal stat gallery — on touch it's a tall pinned scrub that hides tiles; show them all as a calm wrapped stack */
+  #stats { height: auto; }
+  .stats-track { position: static; height: auto; min-height: 0; overflow: visible; padding: var(--section-y) 0; }
+  .stats-row { flex-wrap: wrap; justify-content: center; transform: none !important; }
+  .stat-tile { width: clamp(220px, 72vw, 300px); height: auto; min-height: clamp(300px, 52vh, 380px); }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .reveal-lines .ln-mask > span { transform: none !important; }
+  .bp-sketch .draw { stroke-dashoffset: 0 !important; }
+  .bp-sketch .fade { opacity: 1 !important; }
+  #space { transform: none !important; }
+  /* unpin the scroll-driven sections — show everything as a calm static stack */
+  #scrub, #stats { height: auto; }
+  .scrub-track, .stats-track { position: static; height: auto; min-height: 0; padding: var(--section-y) var(--gutter); }
+  .scrub-stage { flex-direction: column; height: auto; gap: 22px; }
+  .scrub-cap { position: static; opacity: 1; transform: none; max-width: 52ch; text-align: center; }
+  .scrub-cap .kicker { justify-content: center; }
+  .scrub-rail { display: none; }
+  .stats-row { flex-wrap: wrap; justify-content: center; transform: none !important; }
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<div id="space"></div>
+<div id="stars"></div>
+<div id="vignette"></div>
+<div id="cursor"></div>
+<div id="ring"></div>
+<div id="cursorLabel"></div>
+
+<!-- Scroll progress -->
+<div id="progress" aria-hidden="true"></div>
+
+<!-- Preloader -->
+<div id="preloader">
+  <div class="pre-glow"></div>
+  <div class="pre-logo"><span class="pre-orb"></span>Meet Roam</div>
+  <div class="pre-bar"><i></i></div>
+  <div class="pre-cap" id="pre-cap">Loading — 000</div>
+  <div class="pre-gate" id="preGate">
+    <div class="pre-gate-btns">
+      <button class="pre-btn primary" id="enterSound">Continue with sound</button>
+      <button class="pre-btn" id="enterMute">Continue without sound</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="brand"><span class="orb"></span><small>Roam</small></a>
+  <div class="nav-right">
+    <div class="wave-wrap">
+      <button class="wave on" id="wave" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true"><i></i><i></i><i></i><i></i></button>
+      <span class="sound-tip" id="soundTip">Sound on · tap to mute</span>
+    </div>
+    <a class="pill solid" onclick="goTo('#cta')">Join waitlist</a>
+  </div>
+</nav>
+
+<!-- Scroll hint -->
+<div class="scroll-hint"><span class="ln"></span>Scroll</div>
+
+<!-- HERO -->
+<section id="hero" data-theme="dark" data-temp="34">
+  <div class="hero-in">
+    <div class="kicker reveal seq">Roam M-1</div>
+    <div class="hero-device" id="heroDevice">
+      <div class="hero-glow"></div>
+      <img id="hero-product" src="roam-m1-hero.webp" width="2560" height="1440" alt="Roam M-1 — the world's smartest cooler" fetchpriority="high" decoding="async" />
+      <div class="hero-chip"><span class="dot"></span><span class="mono">34°F · ONLINE</span></div>
+    </div>
+    <h1 class="hero-title h-xl reveal-lines seq">
+      <span class="ln-mask"><span style="--i:0">The smartest cooler</span></span>
+      <span class="ln-mask"><span style="--i:1">cold to the <span class="grad">last degree</span></span></span>
+    </h1>
+  </div>
+</section>
+
+<!-- Pinned scroll-scrub product showcase -->
+<section id="scrub" data-theme="dark" data-temp="35">
+  <div class="scrub-track" data-cursor="explore">
+    <div class="scrub-stage">
+      <div class="scrub-glow"></div>
+      <img class="scrub-product" id="scrubProduct" src="roam-m1-hero.webp" alt="Roam M-1 — engineered to the last degree" decoding="async" />
+      <div class="scrub-cap c-tl reveal d1">
+        <span class="kicker">01 — Thermal core</span>
+        <h3 class="h-md">48-hour ice retention</h3>
+        <p class="body">Four inches of polyurethane, rotomolded into one seamless HDPE shell.</p>
+      </div>
+      <div class="scrub-cap c-tr reveal d2">
+        <span class="kicker">02 — Connectivity</span>
+        <h3 class="h-md">Bluetooth 5.3</h3>
+        <p class="body">Six zone sensors stream to the app from a hundred feet out.</p>
+      </div>
+      <div class="scrub-cap c-bl reveal d3">
+        <span class="kicker">03 — Power</span>
+        <h3 class="h-md">20,000 mAh core</h3>
+        <p class="body">Drives the SoundField speakers and the companion app for days.</p>
+      </div>
+      <div class="scrub-cap c-br reveal d4">
+        <span class="kicker">04 — Endurance</span>
+        <h3 class="h-md">IP67 sealed</h3>
+        <p class="body">Dust-tight and submersible — built for anywhere you roam.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Horizontal-scroll stat gallery -->
+<section id="stats" data-theme="dark" data-temp="35">
+  <div class="stats-track">
+    <div class="stats-head">
+      <div class="kicker reveal">By the numbers</div>
+      <h2 class="h-lg reveal d1" style="margin-top:14px">Engineered to<br/><span class="hl">outlast the trip</span></h2>
+    </div>
+    <div class="stats-row" id="statsRow">
+      <article class="stat-tile"><span class="st-idx mono">01</span><div class="st-num" data-to="160" data-suffix="W">0W</div><h3>Output power</h3><p class="mono">four drivers + sub</p></article>
+      <article class="stat-tile"><span class="st-idx mono">02</span><div class="st-num" data-to="6" data-suffix=" / 6">0 / 6</div><h3>Zone sensors online</h3><p class="mono">live telemetry</p></article>
+      <article class="stat-tile"><span class="st-idx mono">03</span><div class="st-num" data-to="48" data-suffix="h">0h</div><h3>Ice retention</h3><p class="mono">guaranteed cold</p></article>
+      <article class="stat-tile"><span class="st-idx mono">04</span><div class="st-num" data-to="100" data-suffix="ft">0ft</div><h3>Bluetooth range</h3><p class="mono">BT 5.3 · low-energy</p></article>
+      <article class="stat-tile"><span class="st-idx mono">05</span><div class="st-num" data-to="20000" data-suffix=" mAh">0</div><h3>Power core</h3><p class="mono">days off the grid</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- Statement / smart tech (space) -->
+<section class="statement" data-theme="dark" data-temp="36">
+  <div class="st-in">
+    <h2 class="h-lg reveal">It knows<br/><span class="hl">before you do</span></h2>
+    <p class="body reveal d1">Six internal sensors map temperature across every zone and stream it to your phone in real time. The moment anything drifts, you'll know — and so will the cooler.</p>
+  </div>
+</section>
+
+<!-- Cinematic 1 -->
+<section id="smart-tech" class="cine" data-theme="dark" data-temp="35">
+  <video muted loop playsinline poster="cooler-360-poster.webp"></video>
+  <div class="veil" style="background:radial-gradient(70% 70% at 50% 42%, transparent, rgba(7,10,18,0.55) 100%), linear-gradient(to top, rgba(7,10,18,0.92) 0%, rgba(7,10,18,0.2) 55%, rgba(7,10,18,0.4) 100%)"></div>
+  <div class="cine-in">
+    <h2 class="h-lg reveal">Always<br/><span class="hl">in sync</span></h2>
+    <p class="body reveal d1" style="text-align:right;margin-left:auto">Bluetooth 5.3 and a 20,000 mAh core keep the Roam M-1 app connected from 100 feet out — beach, backcountry, or backyard. Temperature, battery, inventory — surfaced instantly.</p>
+  </div>
+</section>
+
+<!-- White blueprint -->
+<section id="blueprint" data-theme="light" data-temp="35">
+  <div class="bp-grid">
+    <div class="bp-draw reveal">
+      <div class="bp-icons">
+        <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h3l2-6 4 12 2-6h7"/></svg></span>
+        <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg></span>
+        <span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+      </div>
+      <div class="bp-photo bp-sketch" data-active="shell">
+        <span class="bp-dimx"><span>32.0 in</span><span class="ln"></span><span>19.0 in</span></span>
+        <svg class="sketch" viewBox="0 0 600 340" role="img" aria-label="Roam M-1 cooler — front elevation engineering sketch">
+          <!-- registration corner marks -->
+          <g class="sk-faint fade">
+            <path d="M40 32 V48 M32 40 H48"/>
+            <path d="M560 32 V48 M552 40 H568"/>
+            <path d="M40 292 V308 M32 300 H48"/>
+            <path d="M560 292 V308 M552 300 H568"/>
+          </g>
+
+          <!-- vertical centre line -->
+          <line class="sk-faint sk-dash fade" x1="300" y1="54" x2="300" y2="296"/>
+
+          <!-- left height dimension -->
+          <line class="sk-soft draw d-a" pathLength="1" x1="112" y1="74" x2="112" y2="266"/>
+          <g class="sk-soft fade d-a">
+            <path d="M108 80 L112 74 L116 80"/>
+            <path d="M108 260 L112 266 L116 260"/>
+          </g>
+          <g class="sk-faint fade d-a">
+            <line x1="112" y1="74" x2="150" y2="74"/>
+            <line x1="112" y1="266" x2="156" y2="266"/>
+          </g>
+          <text class="sk-txt fade d-b" x="100" y="170" transform="rotate(-90 100 170)" text-anchor="middle" font-size="9" letter-spacing="1.5">17.0 in</text>
+
+          <!-- lid -->
+          <rect class="sk-line draw d-a" pathLength="1" x="142" y="74" width="316" height="54" rx="15"/>
+          <path class="sk-soft draw d-b" pathLength="1" d="M264 90 Q300 81 336 90"/>
+
+          <!-- body — subtle taper, rounded base -->
+          <path class="sk-line draw d-b" pathLength="1" d="M150 128 L450 128 L446 248 Q445 258 435 258 L165 258 Q155 258 154 248 Z"/>
+
+          <!-- latches across the seam -->
+          <rect class="sk-soft draw d-c" pathLength="1" x="190" y="118" width="24" height="26" rx="4"/>
+          <rect class="sk-soft draw d-c" pathLength="1" x="386" y="118" width="24" height="26" rx="4"/>
+
+          <!-- accent LED brackets -->
+          <path class="sk-accent draw d-c" pathLength="1" d="M150 142 L166 156 L166 180"/>
+          <path class="sk-accent draw d-c" pathLength="1" d="M450 142 L434 156 L434 180"/>
+
+          <!-- display -->
+          <rect class="sk-soft draw d-c" pathLength="1" x="250" y="150" width="100" height="34" rx="6"/>
+          <text class="sk-accent-txt fade d-c" x="298" y="173" text-anchor="middle" font-size="15" letter-spacing="1">07°</text>
+          <g class="sk-accent fade d-c">
+            <line x1="322" y1="168" x2="322" y2="160"/>
+            <line x1="329" y1="168" x2="329" y2="156"/>
+            <line x1="336" y1="168" x2="336" y2="163"/>
+          </g>
+
+          <!-- wordmark -->
+          <text class="sk-word fade d-c" x="300" y="214" text-anchor="middle" font-size="17">ROAM M-1</text>
+
+          <!-- front vents -->
+          <line class="sk-soft draw d-d" pathLength="1" x1="270" y1="230" x2="330" y2="230"/>
+          <line class="sk-soft draw d-d" pathLength="1" x1="270" y1="238" x2="330" y2="238"/>
+          <line class="sk-soft draw d-d" pathLength="1" x1="270" y1="246" x2="330" y2="246"/>
+
+          <!-- feet -->
+          <rect class="sk-soft draw d-d" pathLength="1" x="178" y="258" width="28" height="8" rx="2"/>
+          <rect class="sk-soft draw d-d" pathLength="1" x="394" y="258" width="28" height="8" rx="2"/>
+
+          <!-- ░░ click-to-inspect region highlights ░░ -->
+          <!-- shell: outer rotomolded body + lid -->
+          <g class="hl hl-shell">
+            <rect class="sk-hl" x="142" y="74" width="316" height="54" rx="15"/>
+            <path class="sk-hl" d="M150 128 L450 128 L446 248 Q445 258 435 258 L165 258 Q155 258 154 248 Z"/>
+          </g>
+          <!-- core: 4-inch insulated wall, shown as an inset shadow line + thickness ticks -->
+          <g class="hl hl-core">
+            <path class="sk-hl-soft" d="M166 140 L434 140 L431 242 Q430 248 424 248 L176 248 Q170 248 169 242 Z"/>
+            <path class="sk-hl" d="M150 128 L150 248 M450 128 L450 248"/>
+            <line class="sk-hl-soft" x1="150" y1="176" x2="166" y2="176"/>
+            <line class="sk-hl-soft" x1="150" y1="212" x2="166" y2="212"/>
+            <line class="sk-hl-soft" x1="434" y1="176" x2="450" y2="176"/>
+            <line class="sk-hl-soft" x1="434" y1="212" x2="450" y2="212"/>
+          </g>
+          <!-- ice: insulated interior volume -->
+          <g class="hl hl-ice">
+            <rect class="sk-hl-fill" x="166" y="134" width="268" height="118" rx="12"/>
+            <text class="hl-snow" x="196" y="232" font-size="13">❄</text>
+            <text class="hl-snow" x="392" y="160" font-size="11">❄</text>
+            <text class="hl-snow" x="300" y="246" font-size="10" text-anchor="middle">❄</text>
+          </g>
+          <!-- seal: lid gasket seam + latches -->
+          <g class="hl hl-seal">
+            <line class="sk-hl" x1="150" y1="128" x2="450" y2="128"/>
+            <path class="sk-hl-soft sk-dash" d="M156 134 H444"/>
+            <rect class="sk-hl" x="190" y="118" width="24" height="26" rx="4"/>
+            <rect class="sk-hl" x="386" y="118" width="24" height="26" rx="4"/>
+          </g>
+        </svg>
+        <span class="bp-fig">Fig. 01 — Front elevation</span>
+        <span class="bp-rev">Rev. 2026.3</span>
+      </div>
+    </div>
+    <div>
+      <div class="kicker reveal" style="color:var(--accent)">02 — Engineering</div>
+      <h2 class="h-lg reveal d1" style="margin-top:18px">A new era of<br/>staying cold</h2>
+      <p class="body reveal d2" style="margin-top:20px;color:var(--muted)">Rotomolded from a single piece of HDPE and wrapped in four inches of polyurethane foam — the same construction trusted in the world's harshest environments. Tap a spec to see it on the drawing.</p>
+      <div class="feat-list reveal d2" id="featList">
+        <button class="feat on" data-feat="shell"><span class="fdot"></span><span class="flbl">Rotomolded HDPE shell</span><span class="fmk">+</span></button>
+        <button class="feat" data-feat="core"><span class="fdot"></span><span class="flbl">4-inch polyurethane core</span><span class="fmk">+</span></button>
+        <button class="feat" data-feat="ice"><span class="fdot"></span><span class="flbl">48-hour ice retention</span><span class="fmk">+</span></button>
+        <button class="feat" data-feat="seal"><span class="fdot"></span><span class="flbl">IP67 waterproof seal</span><span class="fmk">+</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- App -->
+<section id="app" data-theme="dark" data-temp="34">
+  <div class="app-grid">
+    <div class="phone reveal">
+      <div class="scr">
+        <div class="scr-top"><span id="appTitle">MONITORING</span><span class="bt-ind"><span class="bt-ico">⌁</span><span class="bars"><i></i><i></i><i></i></span><span>BT&nbsp;5.3</span></span></div>
+
+        <div class="app-views">
+          <!-- Cooler / overview -->
+          <div class="app-view active" data-view="cooler">
+            <div class="scr-hex"><div class="ringp"></div><span class="mono" style="font-size:.5rem;color:var(--accent-2)">M-1</span></div>
+            <div class="scr-temp"><div class="big mono" id="appTemp">34°F</div><div class="lbl">Internal · optimal</div></div>
+            <div class="scr-list">
+              <div class="scr-row"><span class="nm"><span class="ico">◉</span>Lid</span><span class="val up mono">SEALED</span></div>
+              <div class="scr-row"><span class="nm"><span class="ico">∿</span>Sensors</span><span class="val up mono">6 / 6 ONLINE</span></div>
+              <div class="scr-row"><span class="nm"><span class="ico">❄</span>Ice retention</span><span class="val up mono" id="appIce">46h</span></div>
+            </div>
+          </div>
+
+          <!-- Inventory / stock -->
+          <div class="app-view" data-view="stock">
+            <div class="scr-head">Inventory <span class="pinky" id="appTotal">17 items</span></div>
+            <div class="lowstock"><span class="lw">!</span>Low stock · Energy · 2 left</div>
+            <div class="scr-list">
+              <div class="scr-row"><span class="nm"><span class="ico">L</span>Lager</span><span class="val up mono">5 / 6</span></div>
+              <div class="scr-row"><span class="nm"><span class="ico">I</span>Sparkling water</span><span class="val up mono">4 / 6</span></div>
+              <div class="scr-row"><span class="nm"><span class="ico">S</span>Soda</span><span class="val up mono">6 / 6</span></div>
+              <div class="scr-row low"><span class="nm"><span class="ico">E</span>Energy</span><span class="val dn mono">2 / 6</span></div>
+            </div>
+          </div>
+
+          <!-- Power -->
+          <div class="app-view" data-view="power">
+            <div class="bat-wrap">
+              <div class="bat-pct mono" id="appBat">87%</div>
+              <div class="bat-bar"><div class="bat-fill" id="appBatFill" style="width:87%"></div></div>
+              <div class="bat-lbl">20,000 mAh · discharging</div>
+            </div>
+            <div class="scr-list">
+              <div class="scr-row"><span class="nm"><span class="ico">⌁</span>Est. runtime</span><span class="val up mono" id="appRuntime">41h</span></div>
+              <div class="scr-row"><span class="nm"><span class="ico">∿</span>Bluetooth 5.3</span><span class="val up mono" style="display:flex;align-items:center;gap:7px"><span class="bt-ind" style="display:inline-flex"><span class="bars"><i></i><i></i><i></i></span></span>STRONG</span></div>
+              <div class="scr-row"><span class="nm"><span class="ico">⊙</span>Range</span><span class="val up mono">100 ft</span></div>
+            </div>
+          </div>
+
+          <!-- Sound / SoundField -->
+          <div class="app-view" data-view="sound">
+            <div class="scr-head">SoundField™ <span class="pinky" id="appNow">Beat</span></div>
+            <div class="app-eq" id="appEq"></div>
+            <div class="app-vol"><span>Volume</span><span class="pinky mono" id="appVolLbl">62%</span></div>
+            <div class="scr-list">
+              <div class="scr-row"><span class="nm"><span class="ico">♪</span>Output</span><span class="val up mono">160 W</span></div>
+              <div class="scr-row"><span class="nm"><span class="ico">∿</span>Drivers</span><span class="val up mono">4 + SUB</span></div>
+            </div>
+          </div>
+
+          <!-- Sensors / climate -->
+          <div class="app-view" data-view="sensors">
+            <div class="scr-head">Zone sensors <span class="pinky">live</span></div>
+            <div class="sensor-grid" id="appSensors">
+              <div class="sensor-cell"><div class="z">Lid</div><div class="v">33°</div></div>
+              <div class="sensor-cell"><div class="z">Upper</div><div class="v">34°</div></div>
+              <div class="sensor-cell"><div class="z">Mid</div><div class="v">34°</div></div>
+              <div class="sensor-cell"><div class="z">Lower</div><div class="v">35°</div></div>
+              <div class="sensor-cell"><div class="z">Floor</div><div class="v">36°</div></div>
+              <div class="sensor-cell"><div class="z">Drain</div><div class="v">35°</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-tabs" data-cursor="tap">
+          <button class="tab on" data-tab="cooler"><span class="tab-ic">◉</span><span class="tab-lbl">Cooler</span></button>
+          <button class="tab" data-tab="stock"><span class="tab-ic">▦<span class="badge"></span></span><span class="tab-lbl">Stock</span></button>
+          <button class="tab" data-tab="sound"><span class="tab-ic">♪</span><span class="tab-lbl">Sound</span></button>
+          <button class="tab" data-tab="power"><span class="tab-ic">◐</span><span class="tab-lbl">Power</span></button>
+          <button class="tab" data-tab="sensors"><span class="tab-ic">∿</span><span class="tab-lbl">Zones</span></button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="kicker reveal">03 — Companion app</div>
+      <h2 class="h-lg reveal d1" style="margin-top:18px">Your cooler,<br/><span class="hl">in your pocket</span></h2>
+      <p class="body reveal d2" style="margin-top:20px">Paired over Bluetooth 5.3 from up to 100 feet out. Track every zone, tune the SoundField speakers, and get a ping the moment something runs low — wherever the day takes you.</p>
+      <div class="app-hint reveal d3" id="appHint"><span class="tap-ring"></span>Tap the tabs — it's a live demo</div>
+    </div>
+  </div>
+</section>
+
+<!-- SoundField — interactive volume + live speaker visualizer -->
+<section id="sound" data-theme="dark" data-temp="34">
+  <div class="sound-wrap">
+    <div class="sound-head">
+      <div class="kicker reveal">04 — SoundField™</div>
+      <h2 class="h-lg reveal d1">Turn it<br/><span class="hl">all the way up</span></h2>
+      <p class="body reveal d2">Four 40-watt drivers and a passive sub push 160 watts of room-filling sound. The beat's already rolling — drag the fader to ride the level, or mute it any time from the bars up top.</p>
+    </div>
+    <div class="sound-stage reveal d2">
+      <div class="cooler-speaker" id="coolerSpeaker">
+        <div class="cs-glow"></div>
+        <div class="cs-lid"></div>
+        <div class="cs-body">
+          <span class="cs-latch l"></span><span class="cs-latch r"></span>
+          <span class="cs-driver"><span class="cone"></span></span>
+          <div class="cs-grille"><div class="eq" id="eq"></div></div>
+          <span class="cs-driver"><span class="cone"></span></span>
+          <span class="cs-badge">Roam M-1 · SoundField™</span>
+        </div>
+      </div>
+      <div class="sf-cue mono" id="sfCue"><span class="sf-dot"></span><span id="sfCueText">Live — drag the fader to ride the level</span></div>
+      <div class="vol">
+        <span class="vol-spk" id="volSpk" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/></svg>
+          <i class="wv w1"></i><i class="wv w2"></i><i class="wv w3"></i>
+        </span>
+        <input type="range" id="volSlider" min="0" max="100" value="62" aria-label="Speaker volume" />
+        <span class="vol-val mono" id="volVal">62</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Statement — typographic beat on stars -->
+<section id="premium" class="statement" data-theme="dark" data-temp="36">
+  <div class="st-in" style="align-items:flex-end">
+    <h2 class="h-xl reveal">Built to<br/>survive</h2>
+    <h2 class="h-xl reveal d1" style="text-align:right"><span class="dim">anywhere</span><br/><span class="hl">you roam</span></h2>
+  </div>
+</section>
+
+<!-- Red alert -->
+<section id="alert" data-theme="red" data-temp="33">
+  <div class="alert-glow"></div>
+  <div class="alert-core">
+    <div class="alert-hex reveal">
+      <div class="alert-warn">!</div>
+      <div class="alert-read"><div class="t">LOW STOCK DETECTED</div><div class="v">ENERGY · 2 LEFT</div></div>
+    </div>
+  </div>
+  <div class="alert-in">
+    <h2 class="h-xl reveal">The best part?</h2>
+    <h2 class="h-xl reveal d1" style="text-align:right"><span class="hl">You'll know first.</span></h2>
+  </div>
+</section>
+
+<!-- Super cool closer -->
+<section id="supercool" data-theme="dark" data-temp="32">
+  <video muted loop playsinline poster="cooler-360-poster.webp"></video>
+  <div class="veil"></div>
+  <div class="sc-in">
+    <h2 class="h-xl reveal">Looks<br/><span class="hl">super cool</span></h2>
+    <h2 class="h-xl reveal d1" style="text-align:right"><span class="dim">because</span><br/>it is</h2>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" data-theme="dark" data-temp="33">
+  <div class="kicker reveal" style="justify-content:center">Limited first run — 2026</div>
+  <h2 class="h-xl reveal d1" style="margin-top:24px">Pre-order the<br/><span class="hl">future of cold</span></h2>
+  <p class="body reveal d2" style="margin:26px auto 0">Join the waitlist and be first to run the cooler that thinks for itself.</p>
+  <div class="reveal d3" style="margin-top:38px">
+    <a class="pill solid" style="padding:14px 40px;font-size:.85rem" onclick="goTo('#truth')">Reserve yours</a>
+  </div>
+  <div class="cta-price reveal d4">Starting at $599 · Ships Q3 2026</div>
+</section>
+
+<!-- The reveal — it was a demo all along -->
+<section id="truth" data-theme="dark" data-temp="33">
+  <div class="truth-in reveal">
+    <div class="kicker" style="justify-content:center">A quick confession</div>
+    <h2 class="h-lg" style="margin-top:22px">Wait — is this<br/><span class="hl">real life?</span></h2>
+    <p class="body">Not quite. Full disclosure: we don't actually know the first thing about premium cooler engineering — but for a second there, you kind of wanted one, didn't you? <strong>Roam M-1</strong> is an imaginary product, dreamed up to show what McGrann Marketing Group can do for a brand that's real. Imagine what we'd build for yours.</p>
+    <div class="truth-cta">
+      <a class="pill solid" href="https://www.mcgrannmarketinggroup.com/" target="_blank" rel="noopener" style="padding:14px 34px;font-size:.85rem">Meet the creator behind Roam M-1 →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="#" class="brand"><span class="orb"></span><small>Roam</small></a>
+  <div class="foot-links">
+    <a class="foot-link">Privacy</a><a class="foot-link">Terms</a><a class="foot-link" href="https://www.mcgrannmarketinggroup.com/" target="_blank" rel="noopener">Contact</a>
+  </div>
+  <div class="foot-copy">© 2026 Roam M-1 — an imaginary product by McGrann Marketing Group</div>
+</footer>
+
+<!-- Lenis smooth scroll (UMD global: window.Lenis) -->
+<script>/* Lenis 1.1.20 — inlined so index.html stays fully self-contained */
+function t(t,i,e){return Math.max(t,Math.min(i,e))}var i=class{isRunning=!1;value=0;from=0;to=0;currentTime=0;lerp;duration;easing;onUpdate;advance(i){if(!this.isRunning)return;let e=!1;if(this.duration&&this.easing){this.currentTime+=i;const s=t(0,this.currentTime/this.duration,1);e=s>=1;const o=e?1:this.easing(s);this.value=this.from+(this.to-this.from)*o}else this.lerp?(this.value=function(t,i,e,s){return function(t,i,e){return(1-e)*t+e*i}(t,i,1-Math.exp(-e*s))}(this.value,this.to,60*this.lerp,i),Math.round(this.value)===this.to&&(this.value=this.to,e=!0)):(this.value=this.to,e=!0);e&&this.stop(),this.onUpdate?.(this.value,e)}stop(){this.isRunning=!1}fromTo(t,i,{lerp:e,duration:s,easing:o,onStart:n,onUpdate:r}){this.from=this.value=t,this.to=i,this.lerp=e,this.duration=s,this.easing=o,this.currentTime=0,this.isRunning=!0,n?.(),this.onUpdate=r}};var e=class{constructor(t,i,{autoResize:e=!0,debounce:s=250}={}){this.wrapper=t,this.content=i,e&&(this.debouncedResize=function(t,i){let e;return function(...s){let o=this;clearTimeout(e),e=setTimeout((()=>{e=void 0,t.apply(o,s)}),i)}}(this.resize,s),this.wrapper instanceof Window?window.addEventListener("resize",this.debouncedResize,!1):(this.wrapperResizeObserver=new ResizeObserver(this.debouncedResize),this.wrapperResizeObserver.observe(this.wrapper)),this.contentResizeObserver=new ResizeObserver(this.debouncedResize),this.contentResizeObserver.observe(this.content)),this.resize()}width=0;height=0;scrollHeight=0;scrollWidth=0;debouncedResize;wrapperResizeObserver;contentResizeObserver;destroy(){this.wrapperResizeObserver?.disconnect(),this.contentResizeObserver?.disconnect(),this.wrapper===window&&this.debouncedResize&&window.removeEventListener("resize",this.debouncedResize,!1)}resize=()=>{this.onWrapperResize(),this.onContentResize()};onWrapperResize=()=>{this.wrapper instanceof Window?(this.width=window.innerWidth,this.height=window.innerHeight):(this.width=this.wrapper.clientWidth,this.height=this.wrapper.clientHeight)};onContentResize=()=>{this.wrapper instanceof Window?(this.scrollHeight=this.content.scrollHeight,this.scrollWidth=this.content.scrollWidth):(this.scrollHeight=this.wrapper.scrollHeight,this.scrollWidth=this.wrapper.scrollWidth)};get limit(){return{x:this.scrollWidth-this.width,y:this.scrollHeight-this.height}}},s=class{events={};emit(t,...i){let e=this.events[t]||[];for(let t=0,s=e.length;t<s;t++)e[t]?.(...i)}on(t,i){return this.events[t]?.push(i)||(this.events[t]=[i]),()=>{this.events[t]=this.events[t]?.filter((t=>i!==t))}}off(t,i){this.events[t]=this.events[t]?.filter((t=>i!==t))}destroy(){this.events={}}},o=100/6,n={passive:!1},r=class{constructor(t,i={wheelMultiplier:1,touchMultiplier:1}){this.element=t,this.options=i,window.addEventListener("resize",this.onWindowResize,!1),this.onWindowResize(),this.element.addEventListener("wheel",this.onWheel,n),this.element.addEventListener("touchstart",this.onTouchStart,n),this.element.addEventListener("touchmove",this.onTouchMove,n),this.element.addEventListener("touchend",this.onTouchEnd,n)}touchStart={x:0,y:0};lastDelta={x:0,y:0};window={width:0,height:0};emitter=new s;on(t,i){return this.emitter.on(t,i)}destroy(){this.emitter.destroy(),window.removeEventListener("resize",this.onWindowResize,!1),this.element.removeEventListener("wheel",this.onWheel,n),this.element.removeEventListener("touchstart",this.onTouchStart,n),this.element.removeEventListener("touchmove",this.onTouchMove,n),this.element.removeEventListener("touchend",this.onTouchEnd,n)}onTouchStart=t=>{const{clientX:i,clientY:e}=t.targetTouches?t.targetTouches[0]:t;this.touchStart.x=i,this.touchStart.y=e,this.lastDelta={x:0,y:0},this.emitter.emit("scroll",{deltaX:0,deltaY:0,event:t})};onTouchMove=t=>{const{clientX:i,clientY:e}=t.targetTouches?t.targetTouches[0]:t,s=-(i-this.touchStart.x)*this.options.touchMultiplier,o=-(e-this.touchStart.y)*this.options.touchMultiplier;this.touchStart.x=i,this.touchStart.y=e,this.lastDelta={x:s,y:o},this.emitter.emit("scroll",{deltaX:s,deltaY:o,event:t})};onTouchEnd=t=>{this.emitter.emit("scroll",{deltaX:this.lastDelta.x,deltaY:this.lastDelta.y,event:t})};onWheel=t=>{let{deltaX:i,deltaY:e,deltaMode:s}=t;i*=1===s?o:2===s?this.window.width:1,e*=1===s?o:2===s?this.window.height:1,i*=this.options.wheelMultiplier,e*=this.options.wheelMultiplier,this.emitter.emit("scroll",{deltaX:i,deltaY:e,event:t})};onWindowResize=()=>{this.window={width:window.innerWidth,height:window.innerHeight}}},Lenis=class{_isScrolling=!1;_isStopped=!1;_isLocked=!1;_preventNextNativeScrollEvent=!1;_resetVelocityTimeout=null;__rafID=null;isTouching;time=0;userData={};lastVelocity=0;velocity=0;direction=0;options;targetScroll;animatedScroll;animate=new i;emitter=new s;dimensions;virtualScroll;constructor({wrapper:t=window,content:i=document.documentElement,eventsTarget:s=t,smoothWheel:o=!0,syncTouch:n=!1,syncTouchLerp:l=.075,touchInertiaMultiplier:h=35,duration:a,easing:c=t=>Math.min(1,1.001-Math.pow(2,-10*t)),lerp:p=.1,infinite:d=!1,orientation:u="vertical",gestureOrientation:m="vertical",touchMultiplier:v=1,wheelMultiplier:S=1,autoResize:w=!0,prevent:g,virtualScroll:f,overscroll:y=!0,autoRaf:E=!1,anchors:T=!1,__experimental__naiveDimensions:z=!1}={}){window.lenisVersion="1.1.20",t&&t!==document.documentElement||(t=window),this.options={wrapper:t,content:i,eventsTarget:s,smoothWheel:o,syncTouch:n,syncTouchLerp:l,touchInertiaMultiplier:h,duration:a,easing:c,lerp:p,infinite:d,gestureOrientation:m,orientation:u,touchMultiplier:v,wheelMultiplier:S,autoResize:w,prevent:g,virtualScroll:f,overscroll:y,autoRaf:E,anchors:T,__experimental__naiveDimensions:z},this.dimensions=new e(t,i,{autoResize:w}),this.updateClassName(),this.targetScroll=this.animatedScroll=this.actualScroll,this.options.wrapper.addEventListener("scroll",this.onNativeScroll,!1),this.options.wrapper.addEventListener("scrollend",this.onScrollEnd,{capture:!0}),this.options.anchors&&this.options.wrapper===window&&this.options.wrapper.addEventListener("click",this.onClick,!1),this.options.wrapper.addEventListener("pointerdown",this.onPointerDown,!1),this.virtualScroll=new r(s,{touchMultiplier:v,wheelMultiplier:S}),this.virtualScroll.on("scroll",this.onVirtualScroll),this.options.autoRaf&&(this.__rafID=requestAnimationFrame(this.raf))}destroy(){this.emitter.destroy(),this.options.wrapper.removeEventListener("scroll",this.onNativeScroll,!1),this.options.wrapper.removeEventListener("scrollend",this.onScrollEnd,{capture:!0}),this.options.wrapper.removeEventListener("pointerdown",this.onPointerDown,!1),this.options.anchors&&this.options.wrapper===window&&this.options.wrapper.removeEventListener("click",this.onClick,!1),this.virtualScroll.destroy(),this.dimensions.destroy(),this.cleanUpClassName(),this.__rafID&&cancelAnimationFrame(this.__rafID)}on(t,i){return this.emitter.on(t,i)}off(t,i){return this.emitter.off(t,i)}onScrollEnd=t=>{t instanceof CustomEvent||"smooth"!==this.isScrolling&&!1!==this.isScrolling||t.stopPropagation()};dispatchScrollendEvent=()=>{this.options.wrapper.dispatchEvent(new CustomEvent("scrollend",{bubbles:this.options.wrapper===window,detail:{lenisScrollEnd:!0}}))};setScroll(t){this.isHorizontal?this.options.wrapper.scrollTo({left:t,behavior:"instant"}):this.options.wrapper.scrollTo({top:t,behavior:"instant"})}onClick=t=>{const i=t.composedPath().find((t=>t instanceof HTMLAnchorElement&&t.getAttribute("href")?.startsWith("#")));if(i){const t=i.getAttribute("href");if(t){const i="object"==typeof this.options.anchors&&this.options.anchors?this.options.anchors:void 0;this.scrollTo(t,i)}}};onPointerDown=t=>{1===t.button&&this.reset()};onVirtualScroll=t=>{if("function"==typeof this.options.virtualScroll&&!1===this.options.virtualScroll(t))return;const{deltaX:i,deltaY:e,event:s}=t;if(this.emitter.emit("virtual-scroll",{deltaX:i,deltaY:e,event:s}),s.ctrlKey)return;if(s.lenisStopPropagation)return;const o=s.type.includes("touch"),n=s.type.includes("wheel");this.isTouching="touchstart"===s.type||"touchmove"===s.type;const r=0===i&&0===e;if(this.options.syncTouch&&o&&"touchstart"===s.type&&r&&!this.isStopped&&!this.isLocked)return void this.reset();const l="vertical"===this.options.gestureOrientation&&0===e||"horizontal"===this.options.gestureOrientation&&0===i;if(r||l)return;let h=s.composedPath();h=h.slice(0,h.indexOf(this.rootElement));const a=this.options.prevent;if(h.find((t=>t instanceof HTMLElement&&("function"==typeof a&&a?.(t)||t.hasAttribute?.("data-lenis-prevent")||o&&t.hasAttribute?.("data-lenis-prevent-touch")||n&&t.hasAttribute?.("data-lenis-prevent-wheel")))))return;if(this.isStopped||this.isLocked)return void s.preventDefault();if(!(this.options.syncTouch&&o||this.options.smoothWheel&&n))return this.isScrolling="native",this.animate.stop(),void(s.lenisStopPropagation=!0);let c=e;"both"===this.options.gestureOrientation?c=Math.abs(e)>Math.abs(i)?e:i:"horizontal"===this.options.gestureOrientation&&(c=i),(!this.options.overscroll||this.options.infinite||this.options.wrapper!==window&&(this.animatedScroll>0&&this.animatedScroll<this.limit||0===this.animatedScroll&&e>0||this.animatedScroll===this.limit&&e<0))&&(s.lenisStopPropagation=!0),s.preventDefault();const p=o&&this.options.syncTouch,d=o&&"touchend"===s.type&&Math.abs(c)>5;d&&(c=this.velocity*this.options.touchInertiaMultiplier),this.scrollTo(this.targetScroll+c,{programmatic:!1,...p?{lerp:d?this.options.syncTouchLerp:1}:{lerp:this.options.lerp,duration:this.options.duration,easing:this.options.easing}})};resize(){this.dimensions.resize(),this.animatedScroll=this.targetScroll=this.actualScroll,this.emit()}emit(){this.emitter.emit("scroll",this)}onNativeScroll=()=>{if(null!==this._resetVelocityTimeout&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this._preventNextNativeScrollEvent)this._preventNextNativeScrollEvent=!1;else if(!1===this.isScrolling||"native"===this.isScrolling){const t=this.animatedScroll;this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity,this.velocity=this.animatedScroll-t,this.direction=Math.sign(this.animatedScroll-t),this.isStopped||(this.isScrolling="native"),this.emit(),0!==this.velocity&&(this._resetVelocityTimeout=setTimeout((()=>{this.lastVelocity=this.velocity,this.velocity=0,this.isScrolling=!1,this.emit()}),400))}};reset(){this.isLocked=!1,this.isScrolling=!1,this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity=0,this.animate.stop()}start(){this.isStopped&&(this.reset(),this.isStopped=!1)}stop(){this.isStopped||(this.reset(),this.isStopped=!0)}raf=t=>{const i=t-(this.time||t);this.time=t,this.animate.advance(.001*i),this.options.autoRaf&&(this.__rafID=requestAnimationFrame(this.raf))};scrollTo(i,{offset:e=0,immediate:s=!1,lock:o=!1,duration:n=this.options.duration,easing:r=this.options.easing,lerp:l=this.options.lerp,onStart:h,onComplete:a,force:c=!1,programmatic:p=!0,userData:d}={}){if(!this.isStopped&&!this.isLocked||c){if("string"==typeof i&&["top","left","start"].includes(i))i=0;else if("string"==typeof i&&["bottom","right","end"].includes(i))i=this.limit;else{let t;if("string"==typeof i?t=document.querySelector(i):i instanceof HTMLElement&&i?.nodeType&&(t=i),t){if(this.options.wrapper!==window){const t=this.rootElement.getBoundingClientRect();e-=this.isHorizontal?t.left:t.top}const s=t.getBoundingClientRect();i=(this.isHorizontal?s.left:s.top)+this.animatedScroll}}if("number"==typeof i){if(i+=e,i=Math.round(i),this.options.infinite?p&&(this.targetScroll=this.animatedScroll=this.scroll):i=t(0,i,this.limit),i===this.targetScroll)return h?.(this),void a?.(this);if(this.userData=d??{},s)return this.animatedScroll=this.targetScroll=i,this.setScroll(this.scroll),this.reset(),this.preventNextNativeScrollEvent(),this.emit(),a?.(this),this.userData={},void requestAnimationFrame((()=>{this.dispatchScrollendEvent()}));p||(this.targetScroll=i),this.animate.fromTo(this.animatedScroll,i,{duration:n,easing:r,lerp:l,onStart:()=>{o&&(this.isLocked=!0),this.isScrolling="smooth",h?.(this)},onUpdate:(t,i)=>{this.isScrolling="smooth",this.lastVelocity=this.velocity,this.velocity=t-this.animatedScroll,this.direction=Math.sign(this.velocity),this.animatedScroll=t,this.setScroll(this.scroll),p&&(this.targetScroll=t),i||this.emit(),i&&(this.reset(),this.emit(),a?.(this),this.userData={},requestAnimationFrame((()=>{this.dispatchScrollendEvent()})),this.preventNextNativeScrollEvent())}})}}}preventNextNativeScrollEvent(){this._preventNextNativeScrollEvent=!0,requestAnimationFrame((()=>{this._preventNextNativeScrollEvent=!1}))}get rootElement(){return this.options.wrapper===window?document.documentElement:this.options.wrapper}get limit(){return this.options.__experimental__naiveDimensions?this.isHorizontal?this.rootElement.scrollWidth-this.rootElement.clientWidth:this.rootElement.scrollHeight-this.rootElement.clientHeight:this.dimensions.limit[this.isHorizontal?"x":"y"]}get isHorizontal(){return"horizontal"===this.options.orientation}get actualScroll(){const t=this.options.wrapper;return this.isHorizontal?t.scrollX??t.scrollLeft:t.scrollY??t.scrollTop}get scroll(){return this.options.infinite?(t=this.animatedScroll,i=this.limit,(t%i+i)%i):this.animatedScroll;var t,i}get progress(){return 0===this.limit?1:this.scroll/this.limit}get isScrolling(){return this._isScrolling}set isScrolling(t){this._isScrolling!==t&&(this._isScrolling=t,this.updateClassName())}get isStopped(){return this._isStopped}set isStopped(t){this._isStopped!==t&&(this._isStopped=t,this.updateClassName())}get isLocked(){return this._isLocked}set isLocked(t){this._isLocked!==t&&(this._isLocked=t,this.updateClassName())}get isSmooth(){return"smooth"===this.isScrolling}get className(){let t="lenis";return this.isStopped&&(t+=" lenis-stopped"),this.isLocked&&(t+=" lenis-locked"),this.isScrolling&&(t+=" lenis-scrolling"),"smooth"===this.isScrolling&&(t+=" lenis-smooth"),t}updateClassName(){this.cleanUpClassName(),this.rootElement.className=`${this.rootElement.className} ${this.className}`.trim()}cleanUpClassName(){this.rootElement.className=this.rootElement.className.replace(/lenis(-\w+)?/g,"").trim()}};globalThis.Lenis=Lenis,globalThis.Lenis.prototype=Lenis.prototype;//# sourceMappingURL=lenis.min.js.map
+</script>
+<script>
+const V360 = 'cooler-360.mp4'
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches
+const FINE   = matchMedia('(hover: hover) and (pointer: fine)').matches
+
+/* ── Lenis smooth scroll — inertia/momentum like the Quantum site; degrades to native scroll ── */
+let lenis = null
+if (window.Lenis && !REDUCE) {
+  lenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true })
+  ;(function lraf(time){ lenis.raf(time); requestAnimationFrame(lraf) })()
+}
+/* smooth in-page anchor jumps through Lenis when present */
+function goTo(sel){ const el = document.querySelector(sel); if(!el) return; lenis ? lenis.scrollTo(el, { duration: 1.4 }) : el.scrollIntoView({ behavior: 'smooth' }) }
+
+/* ── Cursor (fine pointers only) ── */
+const cur = document.getElementById('cursor'), ring = document.getElementById('ring')
+const hoverize = () => document.querySelectorAll('a,button,.feat').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('big'))
+  el.addEventListener('mouseleave', () => ring.classList.remove('big'))
+})
+const curLabel = document.getElementById('cursorLabel')
+if (FINE) {
+  let rx = innerWidth/2, ry = innerHeight/2, tx = rx, ty = ry
+  addEventListener('mousemove', e => {
+    tx = e.clientX; ty = e.clientY
+    cur.style.transform = `translate(${tx}px,${ty}px) translate(-50%,-50%)`
+    if(curLabel) curLabel.style.transform = `translate(${tx}px,${ty + 30}px) translate(-50%,-50%)`
+  }, { passive:true })
+  if (REDUCE) {
+    addEventListener('mousemove', e => { ring.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%)` }, { passive:true })
+  } else {
+    (function loop(){ rx += (tx-rx)*0.18; ry += (ty-ry)*0.18; ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`; requestAnimationFrame(loop) })()
+  }
+  hoverize()
+  // contextual cursor label on tagged zones (e.g. the scroll-scrub product → "EXPLORE")
+  document.querySelectorAll('[data-cursor]').forEach(el => {
+    el.addEventListener('mouseenter', () => { if(curLabel){ curLabel.textContent = el.dataset.cursor; curLabel.style.opacity = '1' } ring.classList.add('big') })
+    el.addEventListener('mouseleave', () => { if(curLabel){ curLabel.style.opacity = '0' } ring.classList.remove('big') })
+  })
+}
+
+/* ── Starfield (skipped when reduced-motion) ── */
+const stars = document.getElementById('stars')
+let starHTML = ''
+for (let i=0; i < (REDUCE ? 0 : 100); i++){
+  const s = Math.random()*2+0.4, x = Math.random()*100, y = Math.random()*100, d = (Math.random()*4+2).toFixed(1), del = (Math.random()*4).toFixed(1)
+  starHTML += `<span class="star" style="width:${s}px;height:${s}px;left:${x}%;top:${y}%;animation:twinkle ${d}s ${del}s ease-in-out infinite"></span>`
+}
+stars.innerHTML = starHTML
+
+/* ── Preloader → sound choice gate ── */
+const cap = document.getElementById('pre-cap'), pre = document.getElementById('preloader')
+const preGate = document.getElementById('preGate')
+let pct = 0
+const pInt = setInterval(()=>{ pct = Math.min(pct + Math.floor(Math.random()*16)+5, 100); cap.textContent = 'Loading — ' + String(pct).padStart(3,'0'); if(pct>=100) clearInterval(pInt) }, 55)
+function revealHero(){ document.querySelectorAll('.seq').forEach(el => el.classList.add('in')); document.body.classList.add('loaded') }
+// the user's click here is the gesture that unlocks audio — "with sound" starts the track audibly
+function enterSite(withSound){
+  setSound(!!withSound)
+  pre.classList.add('out'); revealHero()
+  setTimeout(()=>{ if(soundTip){ soundTip.classList.add('show'); setTimeout(()=> soundTip.classList.remove('show'), 4200) } }, 900)
+}
+// reveal the gate once "loading" finishes — fade the bar so only logo + light + buttons remain
+setTimeout(()=>{ if(cap) cap.style.display='none'; pre.classList.add('gated'); if(preGate) preGate.classList.add('show') }, 1800)
+;(function(){
+  const a = document.getElementById('enterSound'), b = document.getElementById('enterMute')
+  if(a) a.addEventListener('click', ()=> enterSite(true))
+  if(b) b.addEventListener('click', ()=> enterSite(false))
+})()
+
+/* ── Lazy video ── */
+function lazyVid(el, src){
+  if(!el) return
+  const obs = new IntersectionObserver(([e])=>{
+    if(e.isIntersecting){ if(!el.src){ el.src = src; el.load() } el.play().catch(()=>{}) }
+    else if(!el.paused){ el.pause() }
+  }, { threshold: 0.1 })
+  obs.observe(el)
+}
+lazyVid(document.querySelector('#smart-tech video'), V360)
+lazyVid(document.querySelector('#supercool video'), V360)
+
+/* ── Reveal (scroll-triggered; .seq items are released by the preloader instead) ── */
+const revObs = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add('in'); revObs.unobserve(e.target) }
+}), { threshold: 0.16, rootMargin: '0px 0px -7% 0px' })
+document.querySelectorAll('.reveal:not(.seq), .reveal-lines:not(.seq)').forEach(el => revObs.observe(el))
+
+/* ── Narrative temperature — each section's temp feeds the on-product HUD + app screen ── */
+const appTempEl = document.getElementById('appTemp')
+const devTagEl  = document.querySelector('.hero-chip .mono')
+function setTemp(t){
+  if(appTempEl) appTempEl.textContent = t + '°F'
+  if(devTagEl)  devTagEl.textContent  = t + '°F · ONLINE'
+}
+
+/* ── Theme + temperature per section (fires when a section crosses screen center) ── */
+const themeObs = new IntersectionObserver(es => {
+  es.forEach(e => { if(e.isIntersecting){
+    document.body.setAttribute('data-theme', e.target.dataset.theme || 'dark')
+    const t = +e.target.dataset.temp; if(t) setTemp(t)
+  }})
+}, { rootMargin: '-45% 0px -45% 0px', threshold: 0 })
+document.querySelectorAll('section[data-theme]').forEach(s => themeObs.observe(s))
+setTemp(34)
+
+/* ── Engineering: click a spec to highlight its region on the drawing ── */
+const feats = [...document.querySelectorAll('#featList .feat')]
+const bpPhoto = document.querySelector('#blueprint .bp-photo')
+function selectFeat(f){
+  feats.forEach(x => x.classList.toggle('on', x === f))
+  if(bpPhoto) bpPhoto.dataset.active = f.dataset.feat
+}
+feats.forEach(f => f.addEventListener('click', () => selectFeat(f)))
+
+/* ── Companion app — tap the tab bar to check each cooler stat ── */
+const appTitleEl = document.getElementById('appTitle')
+const APP_TITLES = { cooler:'MONITORING', stock:'INVENTORY', sound:'SOUNDFIELD', power:'POWER', sensors:'SENSORS' }
+const appTabs  = [...document.querySelectorAll('.app-tabs .tab')]
+const appPanes = [...document.querySelectorAll('.app-view')]
+function showAppView(name){
+  appPanes.forEach(v => v.classList.toggle('active', v.dataset.view === name))
+  appTabs.forEach(t => t.classList.toggle('on', t.dataset.tab === name))
+  if(appTitleEl) appTitleEl.textContent = APP_TITLES[name] || 'MONITORING'
+}
+// indicate the phone's tabs are interactive — nudge on view, stop once the user taps one
+const appTabsEl = document.querySelector('.app-tabs')
+const appHintEl = document.getElementById('appHint')
+let appTouched = false
+function appInteracted(){ if(appTouched) return; appTouched = true; appTabsEl && appTabsEl.classList.remove('hint'); appHintEl && appHintEl.classList.add('done') }
+appTabs.forEach(t => t.addEventListener('click', () => { showAppView(t.dataset.tab); appInteracted() }))
+const appSecEl = document.getElementById('app')
+if(appSecEl && appTabsEl && !REDUCE){
+  const appObs = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting && !appTouched){ appTabsEl.classList.add('hint'); setTimeout(()=>{ if(!appTouched) appTabsEl.classList.remove('hint') }, 7000) }
+  }), { threshold: 0.4 })
+  appObs.observe(appSecEl)
+}
+
+/* live-ish telemetry so the screen feels connected to the cooler */
+const sensorVals = [...document.querySelectorAll('#appSensors .v')]
+const SENSOR_OFFSET = [-1, 0, 0, 1, 2, 1]
+setInterval(()=>{
+  const base = parseInt(appTempEl?.textContent) || 34
+  sensorVals.forEach((c,i)=> c.textContent = (base + SENSOR_OFFSET[i] + (Math.random()<0.3 ? 1 : 0)) + '°')
+}, 2600)
+
+const batEl = document.getElementById('appBat')
+const batFill = document.getElementById('appBatFill')
+const runtimeEl = document.getElementById('appRuntime')
+let appBattery = 87
+setInterval(()=>{
+  appBattery = appBattery <= 79 ? 88 : appBattery - (Math.random()<0.5 ? 0 : 1)
+  if(batEl)     batEl.textContent = appBattery + '%'
+  if(batFill)   batFill.style.width = appBattery + '%'
+  if(runtimeEl) runtimeEl.textContent = Math.round(appBattery * 0.47) + 'h'
+}, 5200)
+
+/* ── Cinematic ambient score (premium-EV-ad vibe) + the cooler's live speaker ── */
+let ctx=null, master=null, musicGain=null, analyser=null, freqData=null
+let soundOn=true, vol=0.7, seqTimer=null   // audio is gated by the loading screen; 0.7 = clearly audible on start
+let drumBus=null                              // drum bus, built in ensureCtx
+let beatStep=0, nextStepAt=0                  // look-ahead step-sequencer state
+const TRACK_SRC = 'night-waves.mp3'
+const INTRO_SKIP = 0    // this track starts at full level, so play from the top and loop cleanly from 0
+// create + preload the track NOW (during the loading screen) so it starts instantly on the gate click
+const audioEl = new Audio(TRACK_SRC)
+audioEl.preload = 'auto'; audioEl.volume = vol; audioEl.load()
+// loop back to where the music actually starts (not the silent intro)
+audioEl.addEventListener('ended', () => { audioEl.currentTime = INTRO_SKIP; audioEl.play().catch(()=>{}) })
+const wave    = document.getElementById('wave')
+const eqEl    = document.getElementById('eq')
+const slider  = document.getElementById('volSlider')
+const volVal  = document.getElementById('volVal')
+const volSpk  = document.getElementById('volSpk')
+const coolerSpeaker = document.getElementById('coolerSpeaker')
+const appVolLbl = document.getElementById('appVolLbl')
+const appNow    = document.getElementById('appNow')
+const soundTip  = document.getElementById('soundTip')
+const sfCueText = document.getElementById('sfCueText')
+
+const BAR_N = 44, bars = []
+if(eqEl){ for(let i=0;i<BAR_N;i++){ const b=document.createElement('span'); b.className='bar'; eqEl.appendChild(b); bars.push(b) } }
+// the companion app shows a compact mirror of the same meter
+const appEqEl = document.getElementById('appEq'), APP_BAR_N = 22, appBars = []
+if(appEqEl){ for(let i=0;i<APP_BAR_N;i++){ const b=document.createElement('span'); b.className='abar'; appEqEl.appendChild(b); appBars.push(b) } }
+
+function ensureCtx(){
+  if(ctx) return
+  const AC = window.AudioContext || window.webkitAudioContext
+  ctx = new AC()
+  master = ctx.createGain(); master.gain.value = 0.6; master.connect(ctx.destination)  // bus for the UI click sounds
+}
+
+// old-school hip-hop bounce (the "Ice Ice Baby" era — original riff, ~116 BPM)
+const BPM = 116, STEP = 60/BPM/4, STEPS = 32     // 16th-note grid, 2-bar loop
+//             1  e  &  a  2  e  &  a  3  e  &  a  4  e  &  a
+const KICK  = [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,0,  1,0,0,0, 0,0,1,0, 0,0,1,0, 0,0,0,1]
+const SNARE = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0,  0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0]
+const HAT   = [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1,  1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1]
+const _=0   // original bouncy bassline in D minor (Hz); 0 = rest
+const BASS=[
+ 73.42,_,73.42,146.83, _,_,87.31,87.31, _,_,110.00,110.00, _,_,98.00,87.31,
+ 73.42,_,73.42,146.83, _,_,87.31,87.31, _,_,130.81,110.00, _,_,110.00,_
+]
+
+function noiseBurst(t, dur){
+  const len=Math.max(1,Math.ceil(ctx.sampleRate*dur)), buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0)
+  for(let i=0;i<len;i++) d[i]=Math.random()*2-1
+  const s=ctx.createBufferSource(); s.buffer=buf; s.start(t); s.stop(t+dur); return s
+}
+function kick(t){
+  const o=ctx.createOscillator(), g=ctx.createGain()
+  o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(50,t+0.12)
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9,t+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t+0.24)
+  o.connect(g); g.connect(drumBus); o.start(t); o.stop(t+0.28)
+}
+function snare(t){
+  const n=noiseBurst(t,0.2), bp=ctx.createBiquadFilter(), ng=ctx.createGain()
+  bp.type='bandpass'; bp.frequency.value=1900; bp.Q.value=0.7
+  ng.gain.setValueAtTime(0.0001,t); ng.gain.exponentialRampToValueAtTime(0.5,t+0.004); ng.gain.exponentialRampToValueAtTime(0.0001,t+0.18)
+  n.connect(bp); bp.connect(ng); ng.connect(drumBus)
+  const o=ctx.createOscillator(), g=ctx.createGain()
+  o.type='triangle'; o.frequency.value=185
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.12)
+  o.connect(g); g.connect(drumBus); o.start(t); o.stop(t+0.14)
+}
+function hat(t, open){
+  const dur=open?0.13:0.045, n=noiseBurst(t,dur), hp=ctx.createBiquadFilter(), g=ctx.createGain()
+  hp.type='highpass'; hp.frequency.value=7200
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(open?0.16:0.2,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+dur)
+  n.connect(hp); hp.connect(g); g.connect(drumBus)
+}
+function bassNote(t, f, dur){
+  const o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter()
+  o.type='sawtooth'; o2.type='square'; o2.detune.value=-6; o.frequency.value=f; o2.frequency.value=f
+  lp.type='lowpass'; lp.frequency.setValueAtTime(1300,t); lp.frequency.exponentialRampToValueAtTime(420,t+dur)
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(musicGain)             // bass dry to music
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.45,t+0.012)
+  g.gain.setValueAtTime(0.45,t+dur*0.55); g.gain.exponentialRampToValueAtTime(0.0001,t+dur)
+  o.start(t); o2.start(t); o.stop(t+dur+0.03); o2.stop(t+dur+0.03)
+}
+function scheduleStep(step, t){
+  const i = step % STEPS
+  if(KICK[i])  kick(t)
+  if(SNARE[i]) snare(t)
+  if(HAT[i])   hat(t, i===15 || i===31)
+  const bf = BASS[i]; if(bf) bassNote(t, bf, STEP*1.7)
+}
+// look-ahead scheduler keeps the groove tight and drift-free
+function scheduler(){
+  while(nextStepAt < ctx.currentTime + 0.15){ scheduleStep(beatStep, nextStepAt); nextStepAt += STEP; beatStep++ }
+}
+function startMusic(){ if(audioEl){ if(audioEl.currentTime < 1) audioEl.currentTime = INTRO_SKIP; audioEl.play().catch(()=>{}) } }
+function stopMusic(){ if(audioEl) audioEl.pause() }
+
+function applyVol(){
+  const pct = Math.round(vol*100)
+  if(volVal) volVal.textContent = pct
+  if(appVolLbl) appVolLbl.textContent = pct + '%'
+  if(slider) slider.style.background = `linear-gradient(90deg, var(--accent) ${pct}%, var(--line) ${pct}%)`
+  if(volSpk){ volSpk.querySelectorAll('.wv').forEach((w,i)=>{ w.style.opacity = pct>[4,38,72][i] ? '0.85':'0.12' }); volSpk.style.transform=`scale(${0.94+vol*0.16})` }
+  // baseline drive for the cooler's glow/cones (viz animates around this while on-screen)
+  if(coolerSpeaker) coolerSpeaker.style.setProperty('--lvl', vol.toFixed(3))
+  if(audioEl) audioEl.volume = soundOn ? vol : 0
+}
+if(slider){ slider.value=String(Math.round(vol*100)); slider.addEventListener('input', ()=>{ vol=(+slider.value)/100; if(soundOn) applyVol(); else setSound(true) }) }
+// the SoundField cue doubles as a "turn it on" control when muted
+const sfCueEl = document.getElementById('sfCue')
+if(sfCueEl) sfCueEl.addEventListener('click', ()=>{ if(!soundOn) setSound(true) })
+applyVol()
+
+/* ── Sound: on by default, auto-starts at first interaction, with mute + fader hints ── */
+function updateSoundUI(){
+  document.body.classList.toggle('sound-on', soundOn)
+  if(wave){ wave.classList.toggle('on', soundOn); wave.setAttribute('aria-pressed', String(soundOn)) }
+  if(soundTip)  soundTip.textContent  = soundOn ? 'Sound on · tap to mute' : 'Sound off · tap to play'
+  if(sfCueText) sfCueText.textContent = soundOn ? 'Live — drag the fader to ride the level' : 'Turn sound on (♪ top-right) to play the SoundField'
+  if(appNow)    appNow.textContent    = soundOn ? '● Night Waves' : 'Paused'
+}
+function setSound(on){
+  soundOn = on
+  if(on){ try{ ensureCtx() }catch(e){ soundOn=false; updateSoundUI(); return } if(ctx.resume) ctx.resume(); startMusic() }
+  else { stopMusic() }
+  applyVol(); updateSoundUI()
+}
+if(wave) wave.addEventListener('click', ()=> setSound(!soundOn))
+
+// reflect the default-on state right away (the audio itself can't start until a gesture)
+updateSoundUI()
+
+// (audio is unlocked by the loading-screen gate; later toggles via the wave button or the fader)
+
+// ── subtle "tech" click sound on buttons — only while sound is on ──
+function uiBlip(){
+  if(!soundOn || !ctx) return
+  const t = ctx.currentTime
+  const o = ctx.createOscillator(), g = ctx.createGain()
+  o.type='sine'; o.frequency.setValueAtTime(1100, t); o.frequency.exponentialRampToValueAtTime(1500, t+0.025)
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t+0.004); g.gain.exponentialRampToValueAtTime(0.0001, t+0.06)
+  o.connect(g); g.connect(master)
+  o.start(t); o.stop(t+0.07)
+}
+addEventListener('click', e => { if(e.target.closest('button:not(.pre-btn), .pill, .feat, .tab')) uiBlip() }, true)
+
+// the cooler's live speaker — real audio when playing, volume-scaled motion otherwise.
+// runs only while the app or sound section is on screen, to keep the page light.
+let rafId=null, vizRunning=false
+function setLevel(l){ if(coolerSpeaker) coolerSpeaker.style.setProperty('--lvl', l.toFixed(3)) }
+function viz(t){
+  const time=t/1000
+  const amp = soundOn ? vol : 0.05          // lively while playing, calm when muted
+  for(let i=0;i<BAR_N;i++){ const a=0.4+0.6*Math.abs(Math.sin(time*2.3 + i*0.45)); bars[i].style.height=(5+amp*a*90)+'%' }
+  for(let i=0;i<APP_BAR_N;i++){ const a=0.4+0.6*Math.abs(Math.sin(time*2.3 + i*0.55)); appBars[i].style.height=(8+amp*a*86)+'%' }
+  setLevel(soundOn ? vol*(0.55+0.45*Math.abs(Math.sin(time*2.3))) : 0.05)
+  if(vizRunning) rafId=requestAnimationFrame(viz)
+}
+function startViz(){ if(vizRunning||!(bars.length||appBars.length)) return; vizRunning=true; rafId=requestAnimationFrame(viz) }
+function stopViz(){ vizRunning=false; if(rafId) cancelAnimationFrame(rafId); rafId=null }
+
+if(bars.length||appBars.length){
+  if(REDUCE){
+    const stat=()=>{
+      for(let i=0;i<BAR_N;i++){ const a=0.45+0.55*Math.abs(Math.sin(i*0.6)); bars[i].style.height=(5+vol*a*90)+'%' }
+      for(let i=0;i<APP_BAR_N;i++){ const a=0.45+0.55*Math.abs(Math.sin(i*0.7)); appBars[i].style.height=(8+vol*a*86)+'%' }
+      setLevel(vol)
+    }
+    if(slider) slider.addEventListener('input', stat); stat()
+  } else {
+    // only animate while these sections are in view
+    const visSet = new Set()
+    const vizObs = new IntersectionObserver(es=>{
+      es.forEach(e=>{ e.isIntersecting ? visSet.add(e.target) : visSet.delete(e.target) })
+      visSet.size ? startViz() : stopViz()
+    }, { threshold: 0 })
+    ;['#app','#sound'].forEach(sel=>{ const el=document.querySelector(sel); if(el) vizObs.observe(el) })
+  }
+}
+
+/* ── Cinematic scroll + pointer choreography ── */
+const progressEl = document.getElementById('progress')
+const navEl      = document.querySelector('nav')
+const hintEl     = document.querySelector('.scroll-hint')
+const heroDevice = document.getElementById('heroDevice')
+const docEl      = document.documentElement
+
+/* horizontal stat gallery */
+const statsSec     = document.getElementById('stats')
+const statsRow     = document.getElementById('statsRow')
+// fraction (0→1) of how far a tall pinned section has been scrolled through
+function pinProgress(sec){
+  const r = sec.getBoundingClientRect()
+  const total = r.height - innerHeight
+  return total <= 0 ? 0 : Math.min(1, Math.max(0, -r.top / total))
+}
+
+let sTick = false
+function scrollFx(){
+  sTick = false
+  const y = window.scrollY || docEl.scrollTop || 0
+  const max = docEl.scrollHeight - innerHeight
+  if(progressEl) progressEl.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
+  if(navEl)  navEl.classList.toggle('scrolled', y > 24)
+  if(hintEl) hintEl.classList.toggle('hide', y > 90)
+  // hero product drifts a touch slower than the page — parallax depth (desktop only)
+  if(FINE && !REDUCE && heroDevice && y < innerHeight) heroDevice.style.setProperty('--sy', (-y * 0.045).toFixed(1) + 'px')
+
+  // ── horizontal gallery: map vertical scroll to translateX of the tile row ──
+  if(statsSec && statsRow && !REDUCE){
+    const p = pinProgress(statsSec)
+    const dist = Math.max(0, statsRow.scrollWidth - innerWidth)
+    statsRow.style.setProperty('--stats-x', (-p * dist).toFixed(1) + 'px')
+  }
+}
+addEventListener('scroll', ()=>{ if(!sTick){ sTick = true; requestAnimationFrame(scrollFx) } }, { passive:true })
+addEventListener('resize', scrollFx, { passive:true })
+scrollFx()
+
+/* ── Stat count-up — fires once when the gallery scrolls into view ── */
+function countUp(el){
+  const to = +el.dataset.to, suf = el.dataset.suffix || ''
+  if(REDUCE){ el.textContent = to.toLocaleString() + suf; return }
+  const dur = 1500, t0 = performance.now()
+  ;(function step(t){
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3)
+    el.textContent = Math.round(to * e).toLocaleString() + suf
+    if(p < 1) requestAnimationFrame(step)
+  })(t0)
+}
+if(statsSec){
+  const nums = [...statsSec.querySelectorAll('.st-num')]
+  const statObs = new IntersectionObserver((es)=>{
+    es.forEach(e=>{ if(e.isIntersecting){ nums.forEach((n,i)=> setTimeout(()=> countUp(n), i * 120)); statObs.disconnect() } })
+  }, { threshold: 0.2 })
+  statObs.observe(statsSec)
+}
+
+/* size the gallery's scroll height to its horizontal overflow so the pin feels 1:1 */
+function sizeStats(){
+  if(!statsSec || !statsRow || REDUCE) return
+  // on mobile/tablet the CSS unpins the gallery into a stacked column — clear any pinned inline
+  // height so the section grows to fit the wrapped tiles instead of clipping them into the next section
+  if(matchMedia('(max-width: 880px)').matches || matchMedia('(hover: none), (pointer: coarse)').matches){ statsSec.style.height = ''; return }
+  const dist = Math.max(0, statsRow.scrollWidth - innerWidth)
+  // tighter: complete the horizontal pass a touch faster than 1:1 so the section isn't overlong
+  statsSec.style.height = (innerHeight + dist * 0.7) + 'px'
+  scrollFx()
+}
+sizeStats()
+addEventListener('resize', sizeStats, { passive:true })
+addEventListener('load', sizeStats)
+
+/* hero pointer parallax — the product tilts toward the cursor in 3D (rotate + drift) */
+if(FINE && !REDUCE && heroDevice){
+  const heroEl = document.getElementById('hero')
+  heroEl.addEventListener('mousemove', e => {
+    const r = heroEl.getBoundingClientRect()
+    const dx = (e.clientX - r.left) / r.width - 0.5
+    const dy = (e.clientY - r.top) / r.height - 0.5
+    heroDevice.style.setProperty('--ry', (dx * 7).toFixed(2) + 'deg')
+    heroDevice.style.setProperty('--rx', (-dy * 7).toFixed(2) + 'deg')
+    heroDevice.style.setProperty('--mx', (dx * 14).toFixed(1) + 'px')
+  }, { passive:true })
+  heroEl.addEventListener('mouseleave', ()=> {
+    heroDevice.style.setProperty('--ry','0deg'); heroDevice.style.setProperty('--rx','0deg'); heroDevice.style.setProperty('--mx','0px')
+  })
+}
+
+/* magnetic primary buttons — pull subtly toward the cursor on hover */
+if(FINE && !REDUCE){
+  document.querySelectorAll('.pill.solid').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect()
+      const mx = (e.clientX - r.left - r.width/2) / r.width
+      const my = (e.clientY - r.top - r.height/2) / r.height
+      btn.style.transform = `translate(${(mx*9).toFixed(1)}px, ${(my*9 - 2).toFixed(1)}px)`
+    }, { passive:true })
+    btn.addEventListener('mouseleave', ()=> { btn.style.transform = '' })
+  })
+}
+
+/* cursor press feedback */
+if(FINE){
+  addEventListener('mousedown', ()=>{ cur.classList.add('down'); ring.classList.add('down') })
+  addEventListener('mouseup',   ()=>{ cur.classList.remove('down'); ring.classList.remove('down') })
+}
+</script>
+</body>
+</html>
